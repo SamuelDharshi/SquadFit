@@ -1,0 +1,42 @@
+/** Local calendar date as YYYY-MM-DD (not UTC). */
+export function localDate(d = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export const deviceTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+export const usdc = (amount: number) => `${Number(amount.toFixed(6))} USDC`;
+
+export function timeLeft(ms: number): string {
+  if (ms <= 0) return 'Week over';
+  const s = Math.ceil(ms / 1000);
+  if (s < 120) return `${s}s left`;
+  if (s < 7200) return `${Math.floor(s / 60)}m left`;
+  if (s < 172800) return `${Math.floor(s / 3600)}h left`;
+  return `${Math.floor(s / 86400)} days left`;
+}
+
+const MESSAGES: Record<string, string> = {
+  squad_full: 'This squad already has 8 members.',
+  invalid_invite: 'That invite code does not match any squad.',
+  already_pledged: 'You have already pledged this week.',
+  after_deadline: 'This week is over. Settle it to start the next one.',
+  before_deadline: 'The week is not over yet.',
+  self_vouch: 'You cannot vouch for yourself.',
+  reciprocal: 'They already vouched for you this week, so you cannot vouch back.',
+  duplicate: 'You already vouched for them this week.',
+  member_has_not_pledged: 'They need to pledge before anyone can vouch.',
+  invalid_url: 'Enter a full web address starting with https://',
+  no_plan_found: 'No workout or recipe was found on that page.',
+  scrape_failed: 'That page could not be read.',
+  firecrawl_api_key_not_configured: 'Plan import is not set up on the server yet.',
+  elevenlabs_api_key_not_configured: 'The voice coach is not set up on the server yet.',
+  elevenlabs_agent_id_not_configured: 'The voice coach is not set up on the server yet.',
+};
+
+export function errorText(err: unknown): string {
+  const message =
+    err instanceof Error ? err.message : ((err as { message?: string })?.message ?? String(err));
+  return MESSAGES[message] ?? message;
+}
