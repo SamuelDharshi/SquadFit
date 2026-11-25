@@ -11,3 +11,5 @@ supabase/.temp/
 supabase/.branches/
 *.keystore
 *.jks
+
+.gradle-home/
