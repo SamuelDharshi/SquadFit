@@ -1,0 +1,34 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router/js-tabs';
+import type { ComponentProps } from 'react';
+
+import { useColors } from '@/theme';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+const TABS: { name: string; title: string; icon: IconName }[] = [
+  { name: 'index', title: 'Home', icon: 'home' },
+  { name: 'squads', title: 'Squads', icon: 'people' },
+  { name: 'coach', title: 'Coach', icon: 'mic' },
+  { name: 'profile', title: 'Profile', icon: 'person' },
+];
+
+export default function TabLayout() {
+  const c = useColors();
+  return (
+    <Tabs screenOptions={{ tabBarActiveTintColor: c.primary, tabBarInactiveTintColor: c.muted }}>
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name={tab.icon} color={color as string} size={size} />
+            ),
+          }}
+        />
+      ))}
+    </Tabs>
+  );
+}

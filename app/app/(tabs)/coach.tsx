@@ -1,0 +1,121 @@
+import { useConversation } from '@elevenlabs/react-native';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { PlanView, type StoredPlan } from '@/components/PlanView';
+import { Button, Card, Screen, Txt } from '@/components/ui';
+import { coachClientTools, conversationToken, logCoachSession, playReminder, scheduleDailyReminder } from '@/lib/coach';
+import { useLoad } from '@/lib/data';
+import { errorText } from '@/lib/format';
+import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
+
+export default function Coach() {
+  const userId = useSession().session!.user.id;
+  const params = useLocalSearchParams<{ plan?: string; reminder?: string }>();
+  const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<string>();
+  const [starting, setStarting] = useState(false);
+
+  const loadPlan = useCallback(async () => {
+    let query = supabase.from('workout_plans').select('id, title, plan_json');
+    if (params.plan) query = query.eq('id', params.plan);
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(1);
+    if (error) throw new Error(error.message);
+    return (data[0] as StoredPlan | undefined) ?? null;
+  }, [params.plan]);
+  const { data: plan } = useLoad(loadPlan);
+  const planRef = useRef(plan);
+  planRef.current = plan;
+
+  const conversation = useConversation({
+    clientTools: coachClientTools,
+    onConnect: () => {
+      setStarting(false);
+      logCoachSession(userId, planRef.current ? `Session: ${planRef.current.title}` : 'Check-in');
+    },
+    onError: (message: string) => {
+      setStarting(false);
+      setError(message);
+    },
+  });
+  const connected = conversation.status === 'connected';
+
+  // Tell the agent which plan was picked once the call is up.
+  const { sendContextualUpdate } = conversation;
+  useEffect(() => {
+    if (connected && planRef.current) {
+      sendContextualUpdate(
+        `The user wants to follow this plan today: ${JSON.stringify(planRef.current.plan_json)}`,
+      );
+    }
+  }, [connected, sendContextualUpdate]);
+
+  const speakReminder = useCallback(async () => {
+    setError(undefined);
+    try {
+      setNotice(await playReminder());
+    } catch (err) {
+      setError(errorText(err));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (params.reminder) speakReminder();
+  }, [params.reminder, speakReminder]);
+
+  async function start() {
+    setError(undefined);
+    setStarting(true);
+    try {
+      const { granted } = await requestRecordingPermissionsAsync();
+      if (!granted) throw new Error('The coach needs microphone access to hear you.');
+      conversation.startSession({
+        conversationToken: await conversationToken(),
+        connectionType: 'webrtc',
+      });
+    } catch (err) {
+      setStarting(false);
+      setError(errorText(err));
+    }
+  }
+
+  return (
+    <Screen>
+      <Card>
+        <Txt variant="heading">Voice coach</Txt>
+        <Txt variant="muted">
+          {connected
+            ? conversation.isSpeaking
+              ? 'Coach is speaking…'
+              : 'Listening…'
+            : 'Ask how many steps you have, how your squad is doing, or run a workout.'}
+        </Txt>
+        {connected ? (
+          <Button title="End session" onPress={() => conversation.endSession()} />
+        ) : (
+          <Button title="Talk to coach" onPress={start} busy={starting} />
+        )}
+        {error && <Txt variant="error">{error}</Txt>}
+      </Card>
+
+      <Card>
+        <Txt variant="heading">Reminders</Txt>
+        <Button title="Hear where I stand" secondary onPress={speakReminder} />
+        <Button
+          title="Remind me daily at 7 pm"
+          secondary
+          onPress={async () => {
+            const ok = await scheduleDailyReminder();
+            setNotice(ok ? 'Daily reminder set.' : 'Notifications are turned off for SquadFit.');
+          }}
+        />
+        {notice && <Txt variant="muted">{notice}</Txt>}
+      </Card>
+
+      {plan && <PlanView plan={plan} />}
+      <Button title="Import a plan from a link" secondary onPress={() => router.push('/import-plan')} />
+    </Screen>
+  );
+}
