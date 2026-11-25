@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.expo/
+dist/
+app/android/
+app/ios/
+supabase/.temp/
+supabase/.branches/
+*.keystore
+*.jks
