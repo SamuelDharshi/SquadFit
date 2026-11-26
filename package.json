@@ -1,0 +1,9 @@
+{
+  "name": "squadfit",
+  "private": true,
+  "scripts": {
+    "web:build": "cd app && npx expo export --platform web",
+    "web:serve": "node web/serve.mjs",
+    "web": "npm run web:build && npm run web:serve"
+  }
+}
