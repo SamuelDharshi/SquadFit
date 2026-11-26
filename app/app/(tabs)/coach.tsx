@@ -1,7 +1,7 @@
-import { useConversation } from '@elevenlabs/react-native';
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { PlanView, type StoredPlan } from '@/components/PlanView';
 import { Button, Card, Screen, Txt } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useLoad } from '@/lib/data';
 import { errorText } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { useConversation } from '@/lib/voice';
 
 export default function Coach() {
   const userId = useSession().session!.user.id;
@@ -108,7 +109,9 @@ export default function Coach() {
           secondary
           onPress={async () => {
             const ok = await scheduleDailyReminder();
-            setNotice(ok ? 'Daily reminder set.' : 'Notifications are turned off for SquadFit.');
+            setNotice(ok ? 'Daily reminder set.' : Platform.OS === 'web'
+                ? 'Daily reminders work in the phone app only.'
+                : 'Notifications are turned off for SquadFit.');
           }}
         />
         {notice && <Txt variant="muted">{notice}</Txt>}

@@ -185,7 +185,7 @@ export default function SquadScreen() {
             onPress={() =>
               Share.share({
                 message: `Join my SquadFit squad "${squad.name}": ${inviteLink(squad.invite_code)} (code ${squad.invite_code})`,
-              })
+              }).catch(() => setActionError('Sharing is not available here. Copy the code above.'))
             }
           />
         </Card>

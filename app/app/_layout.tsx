@@ -1,13 +1,13 @@
-import { ConversationProvider } from '@elevenlabs/react-native';
-import * as Notifications from 'expo-notifications';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { AppState, useColorScheme } from 'react-native';
 
 import { registerBackgroundSync } from '@/lib/background';
 import { syncActivity } from '@/lib/health';
+import { useNotificationRoute } from '@/lib/notification-route';
 import { SessionProvider, useSession } from '@/lib/session';
+import { ConversationProvider } from '@/lib/voice';
 import { useColors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -15,7 +15,7 @@ SplashScreen.preventAutoHideAsync();
 function Navigator() {
   const { loading, session, profile } = useSession();
   const ready = !!session && !!profile;
-  const response = Notifications.useLastNotificationResponse();
+  useNotificationRoute(ready);
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
@@ -30,11 +30,6 @@ function Navigator() {
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
     return () => sub.remove();
   }, [ready]);
-
-  useEffect(() => {
-    const url = response?.notification.request.content.data?.url;
-    if (ready && typeof url === 'string') router.push(url as never);
-  }, [ready, response]);
 
   if (loading) return null;
 

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { Platform } from 'react-native';
 
 import { useColors } from '@/theme';
 
@@ -16,7 +17,13 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
 export default function TabLayout() {
   const c = useColors();
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: c.primary, tabBarInactiveTintColor: c.muted }}>
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.muted,
+        // The default height clips the labels in browsers.
+        tabBarStyle: Platform.OS === 'web' ? { height: 64, paddingBottom: 8 } : undefined,
+      }}>
       {TABS.map((tab) => (
         <Tabs.Screen
           key={tab.name}

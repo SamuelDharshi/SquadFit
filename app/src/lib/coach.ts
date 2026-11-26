@@ -2,31 +2,13 @@ import { createAudioPlayer } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
 
-import { localDate } from './format';
-import { callFunction, supabase } from './supabase';
+import { reminderAudio } from './coach-tools';
 
-const tool = <T>(name: string, extra: Record<string, unknown> = {}) =>
-  callFunction<T>('coach-tools', { tool: name, today: localDate(), ...extra });
-
-/** Client tools: the names must match the tools configured on the ElevenLabs agent. */
-export const coachClientTools = {
-  get_my_steps_today: async () => JSON.stringify(await tool('get_my_steps_today')),
-  get_squad_status: async () => JSON.stringify(await tool('get_squad_status')),
-  get_next_workout: async () => JSON.stringify(await tool('get_next_workout')),
-};
-
-export const conversationToken = async () =>
-  (await tool<{ token: string }>('conversation_token')).token;
-
-export async function logCoachSession(userId: string, summary: string) {
-  await supabase.from('coach_sessions').insert({ user_id: userId, summary });
-}
+export { coachClientTools, conversationToken, logCoachSession } from './coach-tools';
 
 /** Speaks the user's current standing using server-side text-to-speech. */
 export async function playReminder(): Promise<string> {
-  const { text, audio_base64 } = await tool<{ text: string; audio_base64: string }>(
-    'reminder_audio',
-  );
+  const { text, audio_base64 } = await reminderAudio();
   const file = new File(Paths.cache, 'reminder.mp3');
   await file.write(audio_base64, { encoding: 'base64' });
   const player = createAudioPlayer(file.uri);
