@@ -71,6 +71,14 @@ npx expo run:android      # development build; Expo Go will not work
 
 Expo SDK 58 builds with compileSdk 37 / targetSdk 36; `minSdkVersion` is 26.
 
+### Building on Windows
+
+- **Space in your user folder:** the C++ link step fails (`undefined symbol: std::...`). Point
+  `ANDROID_HOME` at a space-free path, for example a junction:
+  `New-Item -ItemType Junction -Path C:android-sdk -Target $env:LOCALAPPDATAAndroidSdk`.
+- **"Filename longer than 260 characters":** enable Windows long paths, download ninja 1.12 or
+  newer, and set `NINJA_PATH` to its `ninja.exe` before `npx expo prebuild` and building.
+
 ## Tests
 
 ```sh

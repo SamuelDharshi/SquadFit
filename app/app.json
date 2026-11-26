@@ -56,7 +56,8 @@
           "recordAudioAndroid": true
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "./plugins/with-ninja-path"
     ],
     "experiments": {
       "typedRoutes": true,

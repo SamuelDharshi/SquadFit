@@ -4,6 +4,9 @@
 -- Squad "Hostel B": a finished week (ready to settle) where Ravi is 8,000 steps
 -- short and Priya vouched 1 USDC on him. Expected after settling: pool 2.5 USDC.
 
+-- Hosted Supabase keeps pgcrypto (crypt, gen_salt) in the `extensions` schema.
+set search_path = public, extensions;
+
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
