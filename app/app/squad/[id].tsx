@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { Button, Card, Choice, ProgressBar, Screen, Txt, styles } from '@/components/ui';
+import { Avatar, Button, Card, Choice, ProgressBar, Screen, Txt, styles } from '@/components/ui';
 import { chain } from '@/lib/chain';
 import { inviteLink, squadDetail, useLoad, useSquadRealtime, type SquadDetail } from '@/lib/data';
 import { errorText, timeLeft, usdc } from '@/lib/format';
 import { useSession } from '@/lib/session';
+import { useColors } from '@/theme';
 
 const VOUCH_AMOUNTS = [0.5, 1, 2];
 
@@ -49,6 +50,7 @@ function LastWeek({ data }: { data: SquadDetail }) {
 export default function SquadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = useSession().session!.user.id;
+  const c = useColors();
   const load = useCallback(() => squadDetail(id), [id]);
   const { data, error, reload } = useLoad(load);
   useSquadRealtime(id, reload);
@@ -87,14 +89,20 @@ export default function SquadScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: squad.name }} />
-      <Card>
+      <Card tone="ink">
         <View style={styles.between}>
-          <Txt variant="heading">Week {squad.current_week}</Txt>
-          <Txt variant={over ? 'warning' : 'muted'}>{timeLeft(remaining)}</Txt>
+          <Txt variant="label" color={c.onInkMuted}>
+            WEEK {squad.current_week}
+          </Txt>
+          <Txt variant="label" color={c.primary}>
+            {timeLeft(remaining)}
+          </Txt>
         </View>
-        <Txt variant="muted">
-          Goal {squad.goal_target.toLocaleString()} {squad.goal_type} · pledge{' '}
-          {usdc(Number(squad.pledge_amount))} · play money
+        <Txt variant="display" color={c.onInk}>
+          {squad.goal_target.toLocaleString()}
+        </Txt>
+        <Txt variant="muted" color={c.onInkMuted}>
+          {squad.goal_type} this week · pledge {usdc(Number(squad.pledge_amount))} · play money
         </Txt>
         {!pledged.has(userId) && !over && (
           <Button
@@ -103,10 +111,10 @@ export default function SquadScreen() {
             onPress={() => run('pledge', () => chain.pledge(squad.id))}
           />
         )}
-        {pledged.has(userId) && <Txt>Your pledge is locked.</Txt>}
+        {pledged.has(userId) && <Txt color={c.onInk}>Your pledge is locked.</Txt>}
         <Button
           title="Settle week"
-          secondary={!over}
+          icon="checkmark-done"
           disabled={!over}
           busy={busy === 'settle'}
           onPress={() => run('settle', () => chain.settleWeek(squad.id, squad.current_week))}
@@ -132,12 +140,18 @@ export default function SquadScreen() {
         const backsMe = vouches.some((v) => v.voucher_id === m.user_id && v.member_id === userId);
         return (
           <Card key={m.user_id}>
-            <View style={styles.between}>
-              <Txt variant="heading">
-                {index + 1}. {m.display_name}
-                {isMe ? ' (you)' : ''}
+            <View style={styles.inline}>
+              <Avatar name={m.display_name} highlight={isMe} />
+              <View style={{ flex: 1 }}>
+                <Txt variant="heading">
+                  {m.display_name}
+                  {isMe ? ' (you)' : ''}
+                </Txt>
+                <Txt variant="muted">{m.streak.current_streak} wk streak</Txt>
+              </View>
+              <Txt variant="title" color={index === 0 ? c.primary : c.muted}>
+                #{index + 1}
               </Txt>
-              <Txt variant="muted">{m.streak.current_streak} wk streak</Txt>
             </View>
             <ProgressBar value={m.total} max={squad.goal_target} />
             <Txt variant="muted">

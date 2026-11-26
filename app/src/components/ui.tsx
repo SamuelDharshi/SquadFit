@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,55 +10,90 @@ import {
   View,
   type TextInputProps,
   type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { radius, spacing, useColors } from '@/theme';
+import { font, radius, spacing, useColors } from '@/theme';
 
-export function Screen({ children, safeTop }: { children: ReactNode; safeTop?: boolean }) {
+export type IconName = ComponentProps<typeof Ionicons>['name'];
+
+export function Screen({
+  children,
+  safeTop,
+  hero,
+}: {
+  children: ReactNode;
+  safeTop?: boolean;
+  /** Full-bleed dark header shown above the content. */
+  hero?: ReactNode;
+}) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
       style={{ backgroundColor: c.background }}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[
-        styles.screen,
-        { paddingTop: safeTop ? insets.top + spacing.md : spacing.md },
-        { paddingBottom: insets.bottom + spacing.xl },
-      ]}>
-      {children}
+      contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}>
+      {hero && (
+        <View
+          style={[styles.hero, { backgroundColor: c.ink, paddingTop: insets.top + spacing.lg }]}>
+          {hero}
+        </View>
+      )}
+      <View
+        style={[
+          styles.screen,
+          { paddingTop: safeTop && !hero ? insets.top + spacing.lg : spacing.md },
+        ]}>
+        {children}
+      </View>
     </ScrollView>
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
+export function Card({
+  children,
+  tone,
+  style,
+}: {
+  children: ReactNode;
+  tone?: 'ink' | 'primary' | 'accent' | 'soft';
+  style?: ViewStyle;
+}) {
   const c = useColors();
-  return (
-    <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
-      {children}
-    </View>
-  );
+  const background = tone
+    ? { ink: c.ink, primary: c.primary, accent: c.accent, soft: c.primarySoft }[tone]
+    : c.card;
+  return <View style={[styles.card, { backgroundColor: background }, style]}>{children}</View>;
 }
 
-type Variant = 'title' | 'heading' | 'body' | 'muted' | 'warning' | 'error';
+type Variant =
+  'display' | 'title' | 'heading' | 'body' | 'muted' | 'label' | 'warning' | 'error';
 
 export function Txt({
   children,
   variant = 'body',
   style,
+  color,
 }: {
   children: ReactNode;
   variant?: Variant;
   style?: TextStyle;
+  color?: string;
 }) {
   const c = useColors();
-  const color = { muted: c.muted, warning: c.warning, error: c.danger } as Partial<
-    Record<Variant, string>
-  >;
+  const colors: Partial<Record<Variant, string>> = {
+    muted: c.muted,
+    label: c.muted,
+    warning: c.warning,
+    error: c.danger,
+  };
   return (
-    <Text style={[styles[variant], { color: color[variant] ?? c.text }, style]}>{children}</Text>
+    <Text style={[styles[variant], { color: color ?? colors[variant] ?? c.text }, style]}>
+      {children}
+    </Text>
   );
 }
 
@@ -67,14 +103,20 @@ export function Button({
   disabled,
   busy,
   secondary,
+  dark,
+  icon,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
   secondary?: boolean;
+  dark?: boolean;
+  icon?: IconName;
 }) {
   const c = useColors();
+  const background = secondary ? c.card : dark ? c.ink : c.primary;
+  const foreground = secondary ? c.text : c.onPrimary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -84,17 +126,18 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: secondary ? 'transparent' : c.primary,
-          borderColor: c.primary,
-          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+          backgroundColor: background,
+          borderColor: secondary ? c.border : background,
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
         },
       ]}>
       {busy ? (
-        <ActivityIndicator color={secondary ? c.primary : c.onPrimary} />
+        <ActivityIndicator color={foreground} />
       ) : (
-        <Text style={[styles.buttonText, { color: secondary ? c.primary : c.onPrimary }]}>
-          {title}
-        </Text>
+        <>
+          <Text style={[styles.buttonText, { color: foreground }]}>{title}</Text>
+          {icon && <Ionicons name={icon} size={18} color={foreground} />}
+        </>
       )}
     </Pressable>
   );
@@ -103,8 +146,8 @@ export function Button({
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   const c = useColors();
   return (
-    <View style={{ gap: spacing.xs }}>
-      <Txt variant="muted">{label}</Txt>
+    <View style={{ gap: spacing.sm }}>
+      <Text style={[styles.fieldLabel, { color: c.text }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={c.muted}
@@ -137,10 +180,12 @@ export function Choice<T extends string | number>({
             onPress={() => onChange(o.value)}
             style={[
               styles.chip,
-              { borderColor: selected ? c.primary : c.border },
-              selected && { backgroundColor: c.primary },
+              {
+                backgroundColor: selected ? c.primary : c.card,
+                borderColor: selected ? c.primary : c.border,
+              },
             ]}>
-            <Text style={{ color: selected ? c.onPrimary : c.text, fontWeight: '600' }}>
+            <Text style={[styles.chipText, { color: selected ? c.onPrimary : c.text }]}>
               {o.label}
             </Text>
           </Pressable>
@@ -150,7 +195,7 @@ export function Choice<T extends string | number>({
   );
 }
 
-export function ProgressBar({ value, max }: { value: number; max: number }) {
+export function ProgressBar({ value, max, color }: { value: number; max: number; color?: string }) {
   const c = useColors();
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
@@ -158,7 +203,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max, now: Math.min(value, max) }}
       style={[styles.track, { backgroundColor: c.track }]}>
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: c.primary }]} />
+      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: color ?? c.primary }]} />
     </View>
   );
 }
@@ -166,7 +211,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
 export function Ring({ value, max, label }: { value: number; max: number; label: string }) {
   const c = useColors();
   const size = 220;
-  const stroke = 18;
+  const stroke = 22;
   const r = (size - stroke) / 2;
   const length = 2 * Math.PI * r;
   const fraction = max > 0 ? Math.min(1, value / max) : 0;
@@ -187,43 +232,122 @@ export function Ring({ value, max, label }: { value: number; max: number; label:
         />
       </Svg>
       <View style={styles.ringCentre}>
-        <Txt variant="title">{value.toLocaleString()}</Txt>
+        <Ionicons name="footsteps" size={26} color={c.primary} />
+        <Txt variant="display">{value.toLocaleString()}</Txt>
         <Txt variant="muted">{label}</Txt>
       </View>
     </View>
   );
 }
 
+/** Round initial, used where the kit would show a profile photo. */
+export function Avatar({ name, highlight }: { name: string; highlight?: boolean }) {
+  const c = useColors();
+  return (
+    <View style={[styles.avatar, { backgroundColor: highlight ? c.primary : c.primarySoft }]}>
+      <Text style={[styles.avatarText, { color: highlight ? c.onPrimary : c.primary }]}>
+        {name.slice(0, 1).toUpperCase()}
+      </Text>
+    </View>
+  );
+}
+
+export function Stat({
+  icon,
+  value,
+  label,
+  tone,
+}: {
+  icon: IconName;
+  value: string;
+  label: string;
+  tone: 'primary' | 'accent' | 'ink';
+}) {
+  return (
+    <Card tone={tone} style={{ flex: 1 }}>
+      <Ionicons name={icon} size={22} color="#FFFFFF" />
+      <Txt variant="title" color="#FFFFFF">
+        {value}
+      </Txt>
+      <Txt variant="label" color="#FFFFFF">
+        {label}
+      </Txt>
+    </Card>
+  );
+}
+
+export function Logo({ size = 56 }: { size?: number }) {
+  const c = useColors();
+  return (
+    <View
+      style={[
+        styles.logo,
+        { width: size, height: size, borderRadius: size * 0.32, backgroundColor: c.primary },
+      ]}>
+      <Ionicons name="flash" size={size * 0.55} color="#FFFFFF" />
+    </View>
+  );
+}
+
 export const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.md, gap: spacing.md },
-  card: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.md, gap: spacing.sm },
-  title: { fontSize: 30, fontWeight: '800' },
-  heading: { fontSize: 18, fontWeight: '700' },
-  body: { fontSize: 16, lineHeight: 22 },
-  muted: { fontSize: 14, lineHeight: 20 },
-  warning: { fontSize: 14, lineHeight: 20 },
-  error: { fontSize: 14, lineHeight: 20 },
+  hero: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+    gap: spacing.sm,
+  },
+  card: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
+  display: { fontFamily: font.heavy, fontSize: 40, letterSpacing: -1 },
+  title: { fontFamily: font.heavy, fontSize: 28, letterSpacing: -0.5 },
+  heading: { fontFamily: font.bold, fontSize: 18 },
+  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 23 },
+  muted: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  label: { fontFamily: font.semibold, fontSize: 13 },
+  warning: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
+  error: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
   button: {
-    minHeight: 50,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
+    minHeight: 56,
+    borderRadius: radius.button,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
-  buttonText: { fontSize: 16, fontWeight: '700' },
-  input: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, fontSize: 16 },
+  buttonText: { fontFamily: font.bold, fontSize: 16 },
+  fieldLabel: { fontFamily: font.bold, fontSize: 14 },
+  input: {
+    fontFamily: font.regular,
+    borderWidth: 1,
+    borderRadius: radius.button,
+    padding: spacing.md,
+    fontSize: 16,
+  },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chip: {
-    borderWidth: 1.5,
-    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.md,
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
   },
-  track: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },
+  chipText: { fontFamily: font.bold, fontSize: 14 },
+  track: { height: 12, borderRadius: radius.pill, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { fontFamily: font.heavy, fontSize: 18 },
+  logo: { alignItems: 'center', justifyContent: 'center' },
   ringCentre: {
     position: 'absolute',
     top: 0,

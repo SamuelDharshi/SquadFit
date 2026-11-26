@@ -2,17 +2,19 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, ProgressBar, Ring, Screen, Txt, styles } from '@/components/ui';
+import { Avatar, Button, Card, ProgressBar, Ring, Screen, Stat, Txt, styles } from '@/components/ui';
 import { chain } from '@/lib/chain';
 import { mySquads, useLoad } from '@/lib/data';
 import { errorText, localDate, timeLeft } from '@/lib/format';
 import { logWorkout, requestHealthAccess, healthStatus, syncActivity } from '@/lib/health';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { useColors } from '@/theme';
 
 const DEFAULT_DAILY_STEPS = 8000;
 
 export default function Home() {
+  const c = useColors();
   const { session, profile } = useSession();
   const userId = session!.user.id;
   const [busy, setBusy] = useState(false);
@@ -66,18 +68,54 @@ export default function Home() {
     : DEFAULT_DAILY_STEPS;
 
   return (
-    <Screen>
-      <Txt variant="heading">Hi {profile?.display_name}</Txt>
+    <Screen
+      hero={
+        <View style={styles.inline}>
+          <Avatar name={profile?.display_name ?? '?'} highlight />
+          <View style={{ flex: 1 }}>
+            <Txt variant="label" color={c.onInkMuted}>
+              {new Date().toLocaleDateString(undefined, {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'short',
+              })}
+            </Txt>
+            <Txt variant="title" color={c.onInk}>
+              Hi, {profile?.display_name}
+            </Txt>
+          </View>
+        </View>
+      }>
       {error && <Txt variant="error">{error}</Txt>}
 
-      <Ring
-        value={data?.today?.steps ?? 0}
-        max={dailyTarget}
-        label={`of ${dailyTarget.toLocaleString()} steps today`}
-      />
-      <Txt variant="muted" style={{ textAlign: 'center' }}>
-        {data?.today?.workouts ?? 0} workouts today
-      </Txt>
+      <Card>
+        <Ring
+          value={data?.today?.steps ?? 0}
+          max={dailyTarget}
+          label={`of ${dailyTarget.toLocaleString()} steps`}
+        />
+      </Card>
+
+      <View style={styles.row}>
+        <Stat
+          tone="primary"
+          icon="flame"
+          value={String(data?.streak.current_streak ?? 0)}
+          label="Week streak"
+        />
+        <Stat
+          tone="accent"
+          icon="barbell"
+          value={String(data?.today?.workouts ?? 0)}
+          label="Workouts today"
+        />
+        <Stat
+          tone="ink"
+          icon="trophy"
+          value={String(data?.streak.best_streak ?? 0)}
+          label="Best streak"
+        />
+      </View>
 
       {data?.weeks.map(({ squad, done }) => (
         <Card key={squad.id}>
@@ -94,7 +132,7 @@ export default function Home() {
             {done.toLocaleString()} / {squad.goal_target.toLocaleString()} {squad.goal_type} this
             week
           </Txt>
-          <Button title="Open squad" secondary onPress={() => router.push(`/squad/${squad.id}`)} />
+          <Button title="Open squad" icon="arrow-forward" secondary onPress={() => router.push(`/squad/${squad.id}`)} />
         </Card>
       ))}
       {data && !data.weeks.length && (
@@ -104,14 +142,7 @@ export default function Home() {
         </Card>
       )}
 
-      <Card>
-        <Txt variant="heading">Streak: {data?.streak.current_streak ?? 0} weeks</Txt>
-        <Txt variant="muted">
-          Best {data?.streak.best_streak ?? 0} · {data?.streak.weeks_completed ?? 0} goals hit
-        </Txt>
-      </Card>
-
-      <Button title="Talk to coach" onPress={() => router.push('/coach')} />
+      <Button title="Talk to coach" icon="mic" dark onPress={() => router.push('/coach')} />
 
       <Card>
         <Txt variant="heading">Activity</Txt>

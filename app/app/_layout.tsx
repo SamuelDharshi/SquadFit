@@ -1,14 +1,21 @@
+import {
+  WorkSans_400Regular,
+  WorkSans_600SemiBold,
+  WorkSans_700Bold,
+  WorkSans_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/work-sans';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { AppState, useColorScheme } from 'react-native';
+import { AppState, Platform, View, useColorScheme } from 'react-native';
 
 import { registerBackgroundSync } from '@/lib/background';
 import { syncActivity } from '@/lib/health';
 import { useNotificationRoute } from '@/lib/notification-route';
 import { SessionProvider, useSession } from '@/lib/session';
 import { ConversationProvider } from '@/lib/voice';
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -16,6 +23,7 @@ function Navigator() {
   const { loading, session, profile } = useSession();
   const ready = !!session && !!profile;
   useNotificationRoute(ready);
+  const c = useColors();
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync();
@@ -34,7 +42,12 @@ function Navigator() {
   if (loading) return null;
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: c.background },
+        headerTitleStyle: { fontFamily: font.heavy, fontSize: 18 },
+      }}>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
       </Stack.Protected>
@@ -56,6 +69,12 @@ function Navigator() {
 export default function RootLayout() {
   const scheme = useColorScheme();
   const c = useColors();
+  const [fontsLoaded, fontError] = useFonts({
+    WorkSans_400Regular,
+    WorkSans_600SemiBold,
+    WorkSans_700Bold,
+    WorkSans_800ExtraBold,
+  });
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
@@ -68,7 +87,10 @@ export default function RootLayout() {
       primary: c.primary,
     },
   };
-  return (
+  // A font that fails to load falls back to the system font.
+  if (!fontsLoaded && !fontError) return null;
+
+  const app = (
     <ThemeProvider value={theme}>
       <SessionProvider>
         <ConversationProvider>
@@ -76,5 +98,13 @@ export default function RootLayout() {
         </ConversationProvider>
       </SessionProvider>
     </ThemeProvider>
+  );
+
+  // On a desktop browser, keep the app at phone width.
+  if (Platform.OS !== 'web') return app;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#0A0B0C' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 460, overflow: 'hidden' }}>{app}</View>
+    </View>
   );
 }

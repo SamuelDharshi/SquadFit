@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 
-import { Button, Card, Field, Screen, Txt } from '@/components/ui';
+import { Button, Card, Field, Logo, Screen, Txt } from '@/components/ui';
 import { errorText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 
@@ -34,8 +35,13 @@ export default function SignIn() {
 
   return (
     <Screen safeTop>
-      <Txt variant="title">SquadFit</Txt>
-      <Txt variant="muted">Your friends, your goals, something on the line.</Txt>
+      <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
+        <Logo size={72} />
+        <Txt variant="title">Sign in to SquadFit</Txt>
+        <Txt variant="muted" style={{ textAlign: 'center' }}>
+          Your friends, your goals, something on the line.
+        </Txt>
+      </View>
       <Field
         label="Email"
         value={email}
@@ -54,12 +60,14 @@ export default function SignIn() {
             keyboardType="number-pad"
             maxLength={6}
           />
-          <Button title="Sign in" onPress={verify} busy={busy} disabled={code.length < 6} />
+          <Button title="Sign in" icon="arrow-forward" dark onPress={verify} busy={busy} disabled={code.length < 6} />
           <Button title="Use a different email" onPress={() => setSent(false)} secondary />
         </>
       ) : (
         <Button
           title="Email me a code"
+          icon="arrow-forward"
+          dark
           onPress={sendCode}
           busy={busy}
           disabled={!email.includes('@')}

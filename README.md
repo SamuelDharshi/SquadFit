@@ -79,6 +79,17 @@ Expo SDK 58 builds with compileSdk 37 / targetSdk 36; `minSdkVersion` is 26.
 - **"Filename longer than 260 characters":** enable Windows long paths, download ninja 1.12 or
   newer, and set `NINJA_PATH` to its `ninja.exe` before `npx expo prebuild` and building.
 
+## Web preview and landing page
+
+```sh
+npm run web          # builds the app, then serves both on port 3000
+```
+
+`http://localhost:3000` is the landing page (`landing/`), `http://localhost:3000/app` is the app.
+After changing app code, run `npm run web:build` and refresh. The browser build is a preview:
+Health Connect, background sync and scheduled notifications need Android. The visual style follows
+the Sandow fitness UI kit, recreated in code without its artwork.
+
 ## Tests
 
 ```sh

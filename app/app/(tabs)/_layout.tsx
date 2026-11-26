@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 import { Platform } from 'react-native';
 
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -19,6 +19,10 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: c.background },
+        headerTitleStyle: { fontFamily: font.heavy, fontSize: 22 },
+        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
         // The default height clips the labels in browsers.
@@ -30,6 +34,8 @@ export default function TabLayout() {
           name={tab.name}
           options={{
             title: tab.title,
+            // Home draws its own dark header.
+            headerShown: tab.name !== 'index',
             tabBarIcon: ({ color, size }) => (
               <Ionicons name={tab.icon} color={color as string} size={size} />
             ),
