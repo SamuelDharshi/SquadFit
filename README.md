@@ -654,8 +654,8 @@ leg raises, jumping jacks, burpees, high knees, mountain climbers and more are c
 ([`reps.ts`](app/src/lib/reps.ts)), and the database rejects those exercises without a camera proof.
 
 It raises the cost of cheating but does not remove it: the counting runs on your own phone, so a
-tampered app could lie. The angle limits are tested with synthetic joint positions and still need
-tuning on real bodies.
+tampered app could lie. The counter is tested with synthetic joint positions, and on two short stock videos it counted one
+and three squats, matching what happens in them. Other moves have not been checked on real footage.
 
 ## The voice coach (ElevenLabs)
 
@@ -671,9 +671,9 @@ API keys stay in Supabase function secrets; the app only receives a short-lived 
 [`setup-elevenlabs.mjs`](web/setup-elevenlabs.mjs)). Functions only voice sentences they build
 themselves, so nobody can use them to speak arbitrary text.
 
-**Current state:** conversation tokens are issued, but ElevenLabs is refusing text-to-speech for our
-free account. Until that lifts, the same sentences are read aloud by the device's own voice, so
-the spoken features still work on the web.
+**Current state:** ElevenLabs has disabled free-tier access for our account (`detected_unusual_activity`).
+Text-to-speech returns no audio, so the same sentences are read by the device's own voice. The live
+conversation connects and is then refused; the app says the coach is unavailable.
 
 ## Supabase and the SQL
 
@@ -874,11 +874,15 @@ Team averages are compared as fractions, so there is no rounding and no advantag
 | Second team’s winner claims 30 USDC | [transaction](https://explorer.solana.com/tx/3d6yH8jL4AwqLzikRiFEjGDfNYXwZmW9UeVyB2pXyVr6skWt25rFAcPyTDu9S5TtvtmwCsygFSt3vufGfLUouj7e?cluster=devnet) |
 | Best-team member claims 50 USDC | [transaction](https://explorer.solana.com/tx/o9D95zErnf3HWBYNu7ka1Y3hBZV8F7rhHkkz3LZp4Zj1quopGgxVuGML6ayRisYDsXuP6WhdBXAPuZkJuiYc4vP?cluster=devnet) |
 | Another member claims 50 USDC | [transaction](https://explorer.solana.com/tx/5pwcEQwV1f8xt8ZWXdwmMW9iQWgK7znbSMysfNQpuU5KY8oRBVJnE6fh6yuLPYjgAHMNySGRe8o1FP6dFVLajQi4?cluster=devnet) |
+| Season champion claims 100 USDC | [transaction](https://explorer.solana.com/tx/4CadDavVyxu16eRAmbegQoXB3vmJaSQFRR2iqVyjsMpw7Uy1ubMEtEx7hSXLkpdzmgrZxwieuEcNriSdZ4EGHCmr?cluster=devnet) |
+| Season champion badge minted | [transaction](https://explorer.solana.com/tx/3HWNLcvh2Tx2bzSyjk6nbh8WY4JSS5Yu9VeeMku15SKA3iqSmyAkTDKykBaqxZZAE43nk1S7nSKbxQBKmCb5b5J7?cluster=devnet) |
 
 A whole week with 3-minute days has run on devnet
 ([script](scripts/e2e-teams.mjs)): two teams of five deposited, raced six days, were settled and
-paid, then week 2 opened with harder exercises and the comeback point was awarded. The four-week
-season is covered by the program's tests but has not been run on devnet.
+paid, then week 2 opened with harder exercises and the comeback point was awarded.
+A full four-week season has also run
+([script](scripts/e2e-season.mjs)): four settlements, one champion team, five claims of 100 USDC and
+the badge mint.
 
 ## Solana dApp Store
 
@@ -960,9 +964,9 @@ bash program/build.sh test               # LiteSVM program tests
 | --- | --- |
 | Website and web app on Vercel | Live |
 | Deposits, daily race, settlement, claims, week rollover on devnet | Working |
-| Four-week season and champion badge | Pass program tests; not run on devnet |
-| Camera rep counting | Works in the browser; not yet tuned on real reps or tried on a phone |
-| Voice | ElevenLabs speech is refused for our account; the device's voice stands in |
+| Four-week season, champion payout and badge | Working; run once on devnet with 3-minute days |
+| Camera rep counting | Counted squats correctly on two short stock clips; not tried live or on a phone |
+| Voice | ElevenLabs has disabled free-tier access for our account: spoken lines use the device voice, and the live coach call is refused |
 | Android release APK | Built and signed for the current app; not yet tried on a phone |
 | Sharing results as an image | Works on the web; not yet tried on a phone |
 
