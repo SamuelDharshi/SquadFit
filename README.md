@@ -1,129 +1,153 @@
+<img src="app/public/favicon.svg" width="64" alt="">
+
 # SquadFit
 
-A Seeker-first (Android) fitness tracker. Friends in a squad pledge on a weekly step or
-workout goal, can vouch for each other, and a weekly settlement redistributes missed pledges.
-A voice coach checks in, and workout plans can be imported from a link.
+**Show up or pay up.** Five exercises a day. The first five finishers score, and the week's top
+scorer claims a prize from a Solana vault. Squads add weekly step goals, pledges and vouching.
 
-**Current state:** off-chain only. Money movement goes through a `ChainService` interface backed
-by `MockChainService`. No real USDC moves, and there is no Solana program yet.
+Built for the Dev3pack Global Hackathon 2026. Runs on **Solana devnet** with test USDC.
 
-## Layout
+## Proof it runs
 
-| Path | What is in it |
+| | |
 | --- | --- |
-| `app/` | Expo (dev build) app: routes in `app/app/`, logic in `app/src/` |
-| `supabase/` | migrations, `seed.sql`, edge functions, tests |
-| `program/` | empty until the on-chain phase |
-| `docs/` | architecture and demo script |
+| Program | [`FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W`](https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet) |
+| Test USDC mint | [`HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY`](https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet) |
+| 20 USDC locked in the prize vault | [transaction](https://explorer.solana.com/tx/3abJqMN9WtAknAahnZmTiuhfH4jkcpp3acnuBHXfYJH4BRtqif96uq8iby2ZfYkdEjRz8L22UnTzTLpXHa9hoq2d?cluster=devnet) |
+| First finisher recorded | [transaction](https://explorer.solana.com/tx/31fpx1P5Cjrj4bfxWKrtYws2Bsy5iBFHM1ZgB2BBUPso5eNXSsYuUA62kK8oRCFKbB5vpPESGthhMVb8SjrXG3yt?cluster=devnet) |
+| Week settled | [transaction](https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet) |
+| Prize claimed | [transaction](https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet) |
 
-## Requirements
+## How the daily race works
 
-- Node 22+, **JDK 17**, Android Studio with SDK and an emulator (or an Android phone)
-- A hosted Supabase project (Docker is not needed)
-- ElevenLabs and Firecrawl API keys, for the coach and plan import
+1. Sunday to Friday, everyone gets the same five exercises (Indian time).
+2. The first five people to finish score 5, 4, 3, 2 and 1 points.
+3. On Saturday anyone can settle the week.
+4. The top score claims 20 test USDC. A tie splits it.
 
-## 1. Backend
+A server key tells the program that a player finished. **Finish order, points, winners and payout are
+decided by the program**, which keeps the list of leaders as results arrive.
 
-Run from the repository root.
+## Architecture
+
+```mermaid
+flowchart LR
+  U([Player]) --> APP[Expo app: web and Android]
+  APP -- signs --> W[Phantom / Solflare]
+
+  subgraph SB[Supabase]
+    DB[(Postgres + RLS)]
+    FN[Edge functions]
+  end
+
+  subgraph SOL[Solana devnet]
+    P[[SquadFit program]]
+    V[(Prize vault)]
+  end
+
+  APP --> DB
+  APP --> FN
+  FN -- oracle: complete_milestone --> P
+  FN -- start_week / settle_week --> P
+  APP -- claim_prize --> P
+  P --> V
+  FN --> EL[ElevenLabs]
+  FN --> FC[Firecrawl]
+  APP --> HC[Health Connect]
+```
+
+## Sponsor technology
+
+| | Used for | Code |
+| --- | --- | --- |
+| Solana | Daily race, prize vault, claims (Anchor) | [`program/`](program/programs/squadfit/src/lib.rs), [`_shared/chain.ts`](supabase/functions/_shared/chain.ts) |
+| Supabase | Auth, Postgres with row level security, edge functions, realtime | [`supabase/`](supabase/migrations) |
+| ElevenLabs | Voice coach agent and spoken reminders | [`coach-tools`](supabase/functions/coach-tools/index.ts) |
+| Firecrawl | Import a workout plan from any link | [`import-plan`](supabase/functions/import-plan/index.ts) |
+| Expo | Android development build and web | [`app/`](app/app) |
+
+## Program
+
+| Instruction | Who | What |
+| --- | --- | --- |
+| `start_week` | Week admin | Creates the week and locks the prize in a vault |
+| `complete_milestone` | Oracle | Assigns finish rank and points; once per player per day |
+| `settle_week` | Anyone, on the rest day | Freezes the winners |
+| `claim_prize` | Winner | Moves their share from the vault |
+| `reclaim_prize` | Week admin | Refund if nobody scored |
+
+## Squads
+
+A squad sets a weekly step or workout goal. Members pledge and may vouch for each other. A missed
+goal sends the pledge, and half of each vouch on that member, to a pool: 80% to those who hit the
+goal, 20% to their vouchers. No self-vouching or reciprocal vouching. Rules and rounding:
+[`settlement.ts`](supabase/functions/_shared/settlement.ts).
+
+## Run it
+
+Needs Node 22+, a Supabase project, and for Android JDK 17 with the Android SDK.
 
 ```sh
+# Backend (hosted Supabase, no Docker)
 npx supabase login
-npx supabase link --project-ref <your-project-ref>
+npx supabase link --project-ref <ref>
 npx supabase db push
 npx supabase functions deploy --use-api
-cp supabase/functions/.env.example supabase/functions/.env   # fill in the keys
+cp supabase/functions/.env.example supabase/functions/.env   # fill in, then:
 npx supabase secrets set --env-file supabase/functions/.env
+
+# App
+cd app && npm install
+cp .env.example .env          # project URL and publishable key
+npx expo start                # web: press w
+npx expo run:android          # development build, not Expo Go
+
+# Landing page at :3000 and app at :3000/app
+cd .. && npm run web
 ```
 
-In the dashboard, under Authentication > Email Templates, put `{{ .Token }}` in both the
-**Magic Link** and **Confirm signup** templates (see `supabase/templates/otp.html`), so users get
-a 6-digit code. Supabase's built-in mailer is heavily rate limited, so sign in before a demo.
+The server also needs `ORACLE_SECRET_KEY`, `TREASURY_SECRET_KEY` and `TEST_USDC_MINT` as secrets;
+see [`scripts/`](scripts). In Supabase, put `{{ .Token }}` in the Magic Link email template.
 
-### Demo data (optional)
+`supabase/seed.sql` creates demo accounts **with a password that is public here**. Load it only into
+a throwaway project.
 
-`supabase/seed.sql` creates squad "Hostel B" and four accounts (`priya@squadfit.test` and so on)
-**with a password that is public in this repository**. Load it only into a throwaway demo
-project: paste it into the SQL editor, then set `EXPO_PUBLIC_DEMO_MODE=1`. Delete those users
-afterwards.
-
-## 2. ElevenLabs agent
-
-Create a Conversational AI agent, enable authentication, and add three **client tools** with these
-exact names, each with "wait for response" on and no parameters:
-
-| Tool | Description to give the agent |
-| --- | --- |
-| `get_my_steps_today` | The user's steps and workouts today |
-| `get_squad_status` | Each squad member's progress, pledge, vouches and time left |
-| `get_next_workout` | The workout or recipe plan the user imported most recently |
-
-Suggested prompt: "You are SquadFit's coach. Be brief and encouraging. Use the tools for any
-number; never guess. When guiding a workout, read one set at a time and wait."
-
-## 3. App
-
-```sh
-cd app
-npm install
-cp .env.example .env      # project URL and anon key
-npx expo run:android      # development build; Expo Go will not work
-```
-
-Expo SDK 58 builds with compileSdk 37 / targetSdk 36; `minSdkVersion` is 26.
-
-### Building on Windows
-
-- **Space in your user folder:** the C++ link step fails (`undefined symbol: std::...`). Point
-  `ANDROID_HOME` at a space-free path, for example a junction:
-  `New-Item -ItemType Junction -Path C:android-sdk -Target $env:LOCALAPPDATAAndroidSdk`.
-- **"Filename longer than 260 characters":** enable Windows long paths, download ninja 1.12 or
-  newer, and set `NINJA_PATH` to its `ninja.exe` before `npx expo prebuild` and building.
-
-## Web preview and landing page
-
-```sh
-npm run web          # builds the app, then serves both on port 3000
-```
-
-`http://localhost:3000` is the landing page (`landing/`), `http://localhost:3000/app` is the app.
-After changing app code, run `npm run web:build` and refresh. The browser build is a preview:
-Health Connect, background sync and scheduled notifications need Android. The visual style follows
-the Sandow fitness UI kit, recreated in code without its artwork.
+On Windows: a space in your user folder breaks the C++ link step (point `ANDROID_HOME` at a
+space-free junction), and paths over 260 characters need ninja 1.12+ via `NINJA_PATH`.
 
 ## Tests
 
 ```sh
-cd supabase && npm install && npm test   # settlement, activity rules, plan clean-up, SQL and RLS
+cd supabase && npm install && npm test        # rules, SQL and row level security
 cd app && npm run typecheck
+bash program/build.sh test                    # Anchor program, in Linux or WSL
+node scripts/chain-demo.mjs                   # a whole prize week on devnet
 ```
 
-The SQL tests run the migrations and seed in an in-process Postgres (PGlite) with a stand-in for
-Supabase's `auth` schema. They need no Docker, and they do not replace a check against the real
-project. On Windows, run tests from a path with an uppercase drive letter (`D:\...`).
+## Layout
 
-## Settlement rules
+| Path | Contents |
+| --- | --- |
+| `app/` | Expo app: screens in `app/app/`, logic in `app/src/` |
+| `supabase/` | Migrations, seed, edge functions, tests |
+| `program/` | Anchor program and its tests |
+| `scripts/` | Devnet setup and demo |
+| `landing/`, `web/` | Landing pages and the local server |
 
-Implemented in `supabase/functions/_shared/settlement.ts`:
+## Status
 
-- Goal hit: pledge returned plus a share of the pool.
-- Goal missed: pledge goes to the pool; each voucher of that member loses half their stake to it.
-- Pool: 80% split equally among members who hit; 20% to vouchers of those members, by stake.
-- Nobody hit: everything is refunded.
-- No self-vouching, no reciprocal vouching in a week, no vouching after the deadline.
+- Devnet only. No real money.
+- The daily race and prize are on-chain. Squad pledges are recorded off-chain.
+- Runs are checked through Health Connect, planks by a timer, reps are self-reported.
+- Demo weeks shorten every target so a week fits on stage.
 
-Where the rules were silent: only members who pledged are settled; a member must pledge before
-anyone can vouch for them; if no winner had a voucher, winners get the whole pool; rounding dust
-is distributed so that money in equals money out to the micro-USDC.
+## Timeline
 
-## Known limits
-
-- **Not cheat-proof.** The server rejects days over 40,000 steps and typed-in steps through
-  `sync-activity`, but it trusts the phone, and a signed-in user can write their own activity rows
-  directly (within the cap).
-- Progress is counted by calendar day, so a 2-minute demo week counts the whole of today.
-- Android decides when background sync runs.
-- A reminder notification does not speak by itself: tapping it plays the audio.
+Development started on **26 November 2026**, the day before the event: the first off-chain app and
+backend. The Solana program, the daily race and the redesign followed during 27–29 November. Commit
+dates show when each part was written.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE).
+[MIT](LICENSE). Photos from Pexels and videos from Mixkit ([credits](docs/media-credits.md)).
+Geist Pixel is under the SIL Open Font License. Third-party logos belong to their owners.

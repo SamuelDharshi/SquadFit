@@ -1,19 +1,31 @@
+# Dependencies and builds
 node_modules/
-.env
-.env.*
-!.env.example
-*.log
 .expo/
 dist/
 app/android/
 app/ios/
-supabase/.temp/
-supabase/.branches/
-*.keystore
-*.jks
-
-.gradle-home/
-.jdk/
-
 program/out/
 program/target/
+supabase/.temp/
+supabase/.branches/
+.gradle-home/
+.jdk/
+*.log
+
+# Secrets and keys
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*keypair*.json
+*secret*.json
+
+# Local tool settings and private notes
+.claude/
+**/.claude/
+AGENTS.md
+CLAUDE.md
+skills-lock.json
+SquadFit — PRD*
