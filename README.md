@@ -387,7 +387,7 @@ the week, and a mirror of what the program decided.
 
 ### Some of the queries
 
-**Nobody joins or leaves while their team is racing** ([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L278-L285))
+**Nobody joins or leaves while their team is racing** ([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L278-L286))
 
 ```sql
 create function team_locked(p_team_id uuid) returns boolean
@@ -398,6 +398,7 @@ language sql stable security definer set search_path = public as $$
       and clock_timestamp() >= w.starts_at
       and clock_timestamp() < w.starts_at + make_interval(secs => 6 * w.day_seconds)
   );
+$$;
 ```
 
 **The all-time scoreboard** ([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L346-L356))
