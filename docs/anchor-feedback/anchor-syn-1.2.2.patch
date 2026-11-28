@@ -1,0 +1,70 @@
+--- a/lang/syn/src/idl/accounts.rs
++++ b/lang/syn/src/idl/accounts.rs
+@@ -217,7 +217,17 @@
+ 
+ fn get_pda(acc: &Field, accounts: &AccountsStruct) -> TokenStream {
+     let idl = get_idl_module_path();
+-    let parse_default = |expr: &syn::Expr| parse_seed(expr, accounts);
++    let parse_default = |expr: &syn::Expr| {
++        parse_seed(expr, accounts).map_err(|e| {
++            // The IDL cannot describe this seed: clients must derive the address.
++            eprintln!(
++                "warning: IDL: `{}` has no PDA, seed `{}` cannot be described to clients",
++                acc.ident,
++                expr.to_token_stream().to_string().replace(' ', ""),
++            );
++            e
++        })
++    };
+ 
+     // Seeds
+     let seed_constraints = acc.constraints.seeds.as_ref();
+@@ -326,6 +336,15 @@
+ fn parse_seed(seed: &syn::Expr, accounts: &AccountsStruct) -> Result<TokenStream> {
+     let idl = get_idl_module_path();
+     let args = accounts.instruction_args().unwrap_or_default();
++    let mut inputs = accounts.field_names();
++    inputs.extend(args.keys().cloned());
++    // A plain path such as `week.number.to_le_bytes()` is described below. Anything
++    // that uses an input inside a call or brackets only has a value at run time.
++    if let syn::Expr::MethodCall(call) = seed {
++        if reads_inside(call.to_token_stream(), &inputs, false) {
++            return Err(syn::Error::new_spanned(seed, "Seed is computed at run time"));
++        }
++    }
+     match seed {
+         syn::Expr::MethodCall(_) => {
+             let seed_path = SeedPath::new(seed)?;
+@@ -434,6 +453,32 @@
+     }
+ }
+ 
++/// Whether an account or argument name appears inside any brackets of `tokens`.
++/// Names after `.` or `::` are fields, methods or paths, not inputs.
++fn reads_inside(tokens: TokenStream, inputs: &[String], nested: bool) -> bool {
++    use proc_macro2::TokenTree;
++    let mut qualified = false;
++    for token in tokens {
++        match token {
++            TokenTree::Group(group) => {
++                if reads_inside(group.stream(), inputs, true) {
++                    return true;
++                }
++                qualified = false;
++            }
++            TokenTree::Ident(ident) => {
++                if nested && !qualified && inputs.iter().any(|name| ident == name) {
++                    return true;
++                }
++                qualified = false;
++            }
++            TokenTree::Punct(punct) => qualified = matches!(punct.as_char(), '.' | ':'),
++            TokenTree::Literal(_) => qualified = false,
++        }
++    }
++    false
++}
++
+ /// SeedPath represents the deconstructed syntax of a single pda seed,
+ /// consisting of a variable name and a vec of all the sub fields accessed
+ /// on that variable name. For example, if a seed is `my_field.my_data.as_ref()`,
