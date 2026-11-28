@@ -14,7 +14,7 @@ rm -rf "$WORK/programs" && cp -r "$SRC/programs" "$WORK/"
 cd "$WORK"
 
 # Each program's address is the public key of its keypair. Keep them out of git.
-for NAME in squadfit squads; do
+for NAME in squadfit squads teams; do
   KEYPAIR="target/deploy/$NAME-keypair.json"
   [ -f "$KEYPAIR" ] || solana-keygen new --no-bip39-passphrase --silent -o "$KEYPAIR"
   ID="$(solana-keygen pubkey "$KEYPAIR")"
