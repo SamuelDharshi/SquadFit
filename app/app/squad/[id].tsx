@@ -22,6 +22,8 @@ import { photos, useColors } from '@/theme';
 
 const VOUCH_AMOUNTS = [0.5, 1, 2];
 
+type SquadTab = 'week' | 'board' | 'invite';
+
 function useNow() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -69,7 +71,7 @@ export default function SquadScreen() {
   const [amount, setAmount] = useState(1);
   const [busy, setBusy] = useState<string>();
   const [actionError, setActionError] = useState<string>();
-  const [showInvite, setShowInvite] = useState(false);
+  const [tab, setTab] = useState<SquadTab>('week');
 
   async function run(key: string, action: () => Promise<unknown>) {
     setBusy(key);
@@ -99,106 +101,117 @@ export default function SquadScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: squad.name }} />
-      <PhotoHero image={photos.track} height={200} inset>
-        <View style={styles.between}>
-          <Txt variant="label" color={c.onInkMuted}>
-            WEEK {squad.current_week}
-          </Txt>
-          <Txt variant="label" color={c.primary}>
-            {timeLeft(remaining)}
-          </Txt>
-        </View>
-        <Txt variant="display" color={c.onInk}>
-          {squad.goal_target.toLocaleString()}
-        </Txt>
-        <Txt variant="muted" color={c.onInkMuted}>
-          {squad.goal_type} this week · pledge {usdc(Number(squad.pledge_amount))} · play money
-        </Txt>
-        {!pledged.has(userId) && !over && (
-          <Button
-            title={`Pledge ${usdc(Number(squad.pledge_amount))}`}
-            busy={busy === 'pledge'}
-            onPress={() => run('pledge', () => chain.pledge(squad.id))}
-          />
-        )}
-        {pledged.has(userId) && <Txt color={c.onInk}>Your pledge is locked.</Txt>}
-        <Button
-          title="Settle week"
-          icon="checkmark-done"
-          disabled={!over}
-          busy={busy === 'settle'}
-          onPress={() => run('settle', () => chain.settleWeek(squad.id, squad.current_week))}
-        />
-      </PhotoHero>
+      <Choice<SquadTab>
+        value={tab}
+        onChange={setTab}
+        options={[
+          { label: 'Week', value: 'week' },
+          { label: 'Board', value: 'board' },
+          { label: 'Invite', value: 'invite' },
+        ]}
+      />
       {actionError && <Txt variant="error">{actionError}</Txt>}
 
-      <Txt variant="heading">Leaderboard</Txt>
-      {!over && (
+      {tab === 'week' && (
         <>
-          <Txt variant="muted">Vouch amount (USDC)</Txt>
-          <Choice
-            value={amount}
-            onChange={setAmount}
-            options={VOUCH_AMOUNTS.map((v) => ({ label: String(v), value: v }))}
-          />
-        </>
-      )}
-      {members.map((m, index) => {
-        const backers = vouches.filter((v) => v.member_id === m.user_id);
-        const isMe = m.user_id === userId;
-        const alreadyBacked = backers.some((v) => v.voucher_id === userId);
-        const backsMe = vouches.some((v) => v.voucher_id === m.user_id && v.member_id === userId);
-        return (
-          <Card key={m.user_id}>
-            <View style={styles.inline}>
-              <Avatar name={m.display_name} highlight={isMe} />
-              <View style={{ flex: 1 }}>
-                <Txt variant="heading">
-                  {m.display_name}
-                  {isMe ? ' (you)' : ''}
-                </Txt>
-                <Txt variant="muted">{m.streak.current_streak} wk streak</Txt>
-              </View>
-              <Txt variant="title" color={index === 0 ? c.primary : c.muted}>
-                #{index + 1}
+          <PhotoHero image={photos.track} height={200} inset>
+            <View style={styles.between}>
+              <Txt variant="label" color={c.onInkMuted}>
+                WEEK {squad.current_week}
+              </Txt>
+              <Txt variant="label" color={c.primary}>
+                {timeLeft(remaining)}
               </Txt>
             </View>
-            <ProgressBar value={m.total} max={squad.goal_target} />
-            <Txt variant="muted">
-              {m.total.toLocaleString()} / {squad.goal_target.toLocaleString()} ·{' '}
-              {pledged.has(m.user_id) ? 'pledged' : 'no pledge yet'}
+            <Txt variant="display" color={c.onInk}>
+              {squad.goal_target.toLocaleString()}
             </Txt>
-            {backers.map((v) => (
-              <Txt key={v.voucher_id} variant="muted">
-                {name(v.voucher_id)} vouched {usdc(v.amount)}
-              </Txt>
-            ))}
-            {!isMe && !over && pledged.has(m.user_id) && !alreadyBacked && (
-              <>
-                <Button
-                  title={`Vouch ${amount} USDC`}
-                  secondary
-                  disabled={backsMe}
-                  busy={busy === m.user_id}
-                  onPress={() => run(m.user_id, () => chain.vouch(squad.id, m.user_id, amount))}
-                />
-                {backsMe && (
-                  <Txt variant="muted">They vouched for you, so you cannot vouch back.</Txt>
-                )}
-              </>
+            <Txt variant="muted" color={c.onInkMuted}>
+              {squad.goal_type} this week · pledge {usdc(Number(squad.pledge_amount))} · play money
+            </Txt>
+            {!pledged.has(userId) && !over && (
+              <Button
+                title={`Pledge ${usdc(Number(squad.pledge_amount))}`}
+                busy={busy === 'pledge'}
+                onPress={() => run('pledge', () => chain.pledge(squad.id))}
+              />
             )}
-          </Card>
-        );
-      })}
+            {pledged.has(userId) && <Txt color={c.onInk}>Your pledge is locked.</Txt>}
+            <Button
+              title="Settle week"
+              icon="checkmark-done"
+              disabled={!over}
+              busy={busy === 'settle'}
+              onPress={() => run('settle', () => chain.settleWeek(squad.id, squad.current_week))}
+            />
+          </PhotoHero>
+          {data.lastSettlement && <LastWeek data={data} />}
+        </>
+      )}
 
-      {data.lastSettlement && <LastWeek data={data} />}
+      {tab === 'board' && (
+        <>
+          {!over && (
+            <>
+              <Txt variant="label">Vouch amount (USDC)</Txt>
+              <Choice
+                value={amount}
+                onChange={setAmount}
+                options={VOUCH_AMOUNTS.map((v) => ({ label: String(v), value: v }))}
+              />
+            </>
+          )}
+          {members.map((m, index) => {
+            const backers = vouches.filter((v) => v.member_id === m.user_id);
+            const isMe = m.user_id === userId;
+            const alreadyBacked = backers.some((v) => v.voucher_id === userId);
+            const backsMe = vouches.some(
+              (v) => v.voucher_id === m.user_id && v.member_id === userId,
+            );
+            return (
+              <Card key={m.user_id}>
+                <View style={styles.inline}>
+                  <Avatar name={m.display_name} highlight={isMe} />
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="heading">
+                      {m.display_name}
+                      {isMe ? ' (you)' : ''}
+                    </Txt>
+                    <Txt variant="muted">{m.streak.current_streak} wk streak</Txt>
+                  </View>
+                  <Txt variant="title" color={index === 0 ? c.primary : c.muted}>
+                    #{index + 1}
+                  </Txt>
+                </View>
+                <ProgressBar value={m.total} max={squad.goal_target} />
+                <Txt variant="muted">
+                  {m.total.toLocaleString()} / {squad.goal_target.toLocaleString()} ·{' '}
+                  {pledged.has(m.user_id) ? 'pledged' : 'no pledge yet'}
+                </Txt>
+                {backers.map((v) => (
+                  <Txt key={v.voucher_id} variant="muted">
+                    {name(v.voucher_id)} vouched {usdc(v.amount)}
+                  </Txt>
+                ))}
+                {!isMe && !over && pledged.has(m.user_id) && !alreadyBacked && (
+                  <>
+                    <Button
+                      title={`Vouch ${amount} USDC`}
+                      secondary
+                      disabled={backsMe}
+                      busy={busy === m.user_id}
+                      onPress={() => run(m.user_id, () => chain.vouch(squad.id, m.user_id, amount))}
+                    />
+                    {backsMe && <Txt variant="muted">They vouched for you.</Txt>}
+                  </>
+                )}
+              </Card>
+            );
+          })}
+        </>
+      )}
 
-      <Button
-        title={showInvite ? 'Hide invite' : 'Invite friends'}
-        secondary
-        onPress={() => setShowInvite(!showInvite)}
-      />
-      {showInvite && (
+      {tab === 'invite' && (
         <Card>
           <View style={{ alignItems: 'center', padding: 16, backgroundColor: '#fff' }}>
             <QRCode value={inviteLink(squad.invite_code)} size={220} />
@@ -209,7 +222,7 @@ export default function SquadScreen() {
             onPress={() =>
               Share.share({
                 message: `Join my SquadFit squad "${squad.name}": ${inviteLink(squad.invite_code)} (code ${squad.invite_code})`,
-              }).catch(() => setActionError('Sharing is not available here. Copy the code above.'))
+              }).catch(() => setActionError('Copy the code above.'))
             }
           />
         </Card>
