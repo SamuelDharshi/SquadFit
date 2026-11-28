@@ -18,6 +18,7 @@ export function timeLeft(ms: number): string {
 }
 
 const MESSAGES: Record<string, string> = {
+  streak_too_short: 'Hit your squad goal 4 weeks in a row first.',
   no_usdc: 'Not enough test USDC. Tap Get test USDC.',
   pledge_out_of_range: 'On-chain pledges are 1 to 10 USDC.',
   AlreadyPledged: 'You have already pledged this week.',

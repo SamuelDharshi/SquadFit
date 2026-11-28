@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Image, Linking, View } from 'react-native';
 
+import { BadgeCard } from '@/components/BadgeCard';
 import { ProfileForm } from '@/components/ProfileForm';
 import { Button, Card, Choice, Screen, Txt, styles } from '@/components/ui';
 import { chain } from '@/lib/chain';
@@ -74,6 +75,7 @@ export default function ProfileScreen() {
           {error && <Txt variant="error">{error}</Txt>}
         </Card>
       )}
+      {tab === 'wallet' && profile?.wallet_address && <BadgeCard userId={profile.id} />}
       {tab === 'details' && <ProfileForm submitLabel="Save profile" />}
       <Button title="Sign out" secondary onPress={() => supabase.auth.signOut()} />
     </Screen>
