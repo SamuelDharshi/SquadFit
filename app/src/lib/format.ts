@@ -18,6 +18,7 @@ export function timeLeft(ms: number): string {
 }
 
 const MESSAGES: Record<string, string> = {
+  elevenlabs_failed: 'The voice service refused the request. Check the ElevenLabs account.',
   rest_day: 'Today is the rest day. No milestone.',
   already_done: 'You have already done this one today.',
   not_started: 'Start the exercise first.',
