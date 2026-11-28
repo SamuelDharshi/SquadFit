@@ -3,113 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SquadFit — fitness goals your friends back</title>
-<meta name="description" content="Daily milestones, a global race for points, and weekly squad pledges your friends can back.">
+<title>SquadFit</title>
+<meta name="description" content="Five exercises a day. The first five finishers score, on Solana devnet.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="/styles.css">
 <style>
-  :root { --red:#ff1f3d; --deep:#8e0e20; --black:#0a0a0b; --panel:#151517; --line:#2a2a2f; --muted:#a8a8b0; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html { scroll-behavior:smooth; }
-  body { background:var(--black); color:#fff; font:400 18px/1.55 Barlow,system-ui,sans-serif; overflow-x:hidden; }
-  h1,h2,h3,.display { font-family:Anton,Impact,sans-serif; font-weight:400; text-transform:uppercase; line-height:.98; letter-spacing:.01em; }
-  a { color:inherit; text-decoration:none; }
-  img,video { display:block; max-width:100%; }
-  .wrap { width:min(1180px,100% - 40px); margin-inline:auto; }
-  .red { color:var(--red); }
-  .outline { color:transparent; -webkit-text-stroke:2px #fff; }
-
-  header { position:fixed; inset:0 0 auto; z-index:20; background:linear-gradient(rgba(10,10,11,.92),rgba(10,10,11,0)); }
-  nav { display:flex; align-items:center; gap:34px; height:84px; }
-  .logo { font:400 30px Anton,sans-serif; text-transform:uppercase; margin-right:auto; }
-  .logo b { color:var(--red); font-weight:400; }
-  nav .link { font-weight:700; font-size:14px; text-transform:uppercase; letter-spacing:.14em; }
-  nav .link:hover { color:var(--red); }
-
-  .btn { display:inline-block; padding:15px 34px; font-weight:700; font-size:15px; text-transform:uppercase; letter-spacing:.14em; background:var(--red); border:2px solid var(--red); clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%); transition:background .2s,color .2s,border-color .2s; }
-  .btn:hover { background:#fff; border-color:#fff; color:var(--black); }
-  .btn.ghost { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.25); }
-  a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
-
   .hero { position:relative; min-height:100svh; display:flex; align-items:flex-end; overflow:hidden; }
   .hero video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(.55) contrast(1.15); }
-  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(10,10,11,.92) 0%,rgba(10,10,11,.45) 55%,rgba(142,14,32,.45) 100%),linear-gradient(0deg,var(--black) 0%,transparent 45%); }
-  .hero .wrap { position:relative; z-index:1; padding:140px 0 70px; }
-  .eyebrow { display:inline-flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.3em; text-transform:uppercase; font-size:14px; }
-  .eyebrow::before { content:""; width:52px; height:5px; background:var(--red); }
-  h1 { font-size:clamp(66px,13vw,190px); margin:18px 0 22px; }
-  .hero p { max-width:520px; color:#d6d6dc; }
-  .cta { display:flex; flex-wrap:wrap; gap:14px; margin-top:34px; }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(10,10,11,.92),rgba(10,10,11,.4) 55%,rgba(142,14,32,.45)),linear-gradient(0deg,var(--black),transparent 45%); }
+  .hero .wrap { position:relative; z-index:1; padding:130px 0 70px; }
+  .hero p { margin:18px 0 28px; font-size:19px; color:#d8d8de; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; }
 
-  .ticker { background:var(--red); overflow:hidden; white-space:nowrap; padding:14px 0; transform:rotate(-1.5deg) scale(1.03); position:relative; z-index:2; }
-  .ticker div { display:inline-block; animation:slide 28s linear infinite; font:400 30px Anton,sans-serif; text-transform:uppercase; }
-  .ticker span { padding:0 26px; }
-  @keyframes slide { to { transform:translateX(-50%); } }
+  .wall { columns:3; column-gap:12px; }
+  .tile { position:relative; break-inside:avoid; margin-bottom:12px; border-radius:14px; overflow:hidden; background:var(--panel); }
+  .tile img,.tile video { width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; filter:grayscale(.35) contrast(1.1); transition:transform .5s,filter .5s; }
+  .tile.square img,.tile.square video { aspect-ratio:1; }
+  .tile:hover img,.tile:hover video { transform:scale(1.05); filter:none; }
+  .tile figcaption { position:absolute; inset:auto 0 0; padding:44px 18px 14px; background:linear-gradient(transparent,rgba(10,10,11,.94)); font:700 20px var(--title); }
 
-  section { padding:120px 0; }
-  .title { font-size:clamp(46px,7vw,100px); margin-bottom:14px; }
-  .sub { color:var(--muted); max-width:560px; margin-bottom:54px; }
-
-  /* Pinterest-style masonry */
-  .wall { columns:3; column-gap:16px; }
-  .tile { position:relative; break-inside:avoid; margin-bottom:16px; border-radius:16px; overflow:hidden; background:var(--panel); }
-  .tile img, .tile video { width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; filter:grayscale(.35) contrast(1.1); transition:transform .5s,filter .5s; }
-  .tile:hover img, .tile:hover video { transform:scale(1.05); filter:none; }
-  .tile figcaption { position:absolute; inset:auto 0 0; padding:60px 22px 20px; background:linear-gradient(transparent,rgba(10,10,11,.95)); }
-  .tile h3 { font-size:30px; }
-  .tile p { color:#d0d0d6; font-size:16px; }
-
-  .tile.square img, .tile.square video { aspect-ratio:1; }
-  main { display:block; overflow:hidden; }
-
-  .race { background:var(--panel); }
-  .podium { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; align-items:end; }
-  .place { border-radius:14px 14px 0 0; background:var(--black); border-top:6px solid var(--red); padding:22px 10px; text-align:center; }
-  .place strong { display:block; font:400 clamp(40px,6vw,84px)/1 Anton,sans-serif; }
-  .place span { color:var(--muted); font-weight:700; letter-spacing:.2em; font-size:12px; text-transform:uppercase; }
-  .place:nth-child(1) { height:290px; background:var(--red); border-color:#fff; }
+  .podium { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; align-items:end; }
+  .place { background:var(--panel); border-top:5px solid var(--red); border-radius:12px 12px 0 0; padding:18px 6px; text-align:center; }
+  .place strong { display:block; font:700 clamp(30px,5vw,60px)/1.1 var(--mono); }
+  .place span { color:var(--muted); font-size:13px; }
+  .place:nth-child(1) { height:250px; background:var(--red); border-color:#fff; }
   .place:nth-child(1) span { color:#fff; }
-  .place:nth-child(2) { height:250px; } .place:nth-child(3) { height:215px; } .place:nth-child(4) { height:182px; } .place:nth-child(5) { height:152px; }
+  .place:nth-child(2) { height:216px; } .place:nth-child(3) { height:184px; } .place:nth-child(4) { height:154px; } .place:nth-child(5) { height:126px; }
+  .prize { display:flex; align-items:center; gap:14px; margin-top:26px; font-size:18px; }
+  .prize img { width:40px; height:40px; }
 
-  table { width:100%; border-collapse:collapse; margin-top:44px; }
-  th,td { text-align:left; padding:16px 8px; border-bottom:1px solid var(--line); }
-  th { color:var(--muted); font-size:13px; letter-spacing:.2em; text-transform:uppercase; }
-  td:first-child { font:400 22px Anton,sans-serif; text-transform:uppercase; color:var(--red); }
-
-  .band { position:relative; min-height:70vh; display:flex; align-items:center; overflow:hidden; }
-  .band video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.2) brightness(.55); }
-  .band::after { content:""; position:absolute; inset:0; background:rgba(142,14,32,.55); mix-blend-mode:multiply; }
-  .band .wrap { position:relative; z-index:1; text-align:center; }
-  .band h2 { font-size:clamp(50px,9vw,130px); margin-bottom:30px; }
-
-  .phones { display:flex; justify-content:center; gap:28px; flex-wrap:wrap; }
-  .phone { width:270px; border-radius:40px; border:9px solid #202024; overflow:hidden; box-shadow:0 30px 90px rgba(255,31,61,.22); background:#000; }
-  .phone:nth-child(2) { transform:translateY(-34px); }
-
-  footer { border-top:1px solid var(--line); padding:46px 0; color:var(--muted); font-size:15px; }
-
-  @media (max-width:920px) {
-    .wall { columns:2; }
-    nav .link { display:none; }
-    .phone:nth-child(2) { transform:none; }
-  }
-  @media (max-width:600px) {
-    .wall { columns:1; }
-    section { padding:80px 0; }
-    .podium { gap:6px; }
-    nav .btn { padding:11px 18px; font-size:13px; }
-  }
-  @media (prefers-reduced-motion:reduce) { .ticker div { animation:none; } * { scroll-behavior:auto !important; transition:none !important; } }
+  @media (max-width:820px) { .wall { columns:2; } .podium { gap:6px; } }
+  @media (max-width:520px) { .wall { columns:1; } }
 </style>
 </head>
 <body>
 
 <header>
-  <nav class="wrap">
-    <a class="logo" href="/">Squad<b>Fit</b></a>
-    <a class="link" href="#train">Train</a>
+  <nav>
+    <a class="brand" href="/"><img src="/logo-wordmark.svg" alt="SquadFit"></a>
     <a class="link" href="#race">The race</a>
-    <a class="link" href="#app">The app</a>
+    <a class="link" href="/how">How it works</a>
     <a class="btn" href="/app">Open app</a>
   </nav>
 </header>
@@ -118,41 +54,49 @@
   <div class="hero">
     <video autoplay muted loop playsinline poster="/img/kickboxer.jpg"><source src="/video/boxer.mp4" type="video/mp4"></video>
     <div class="wrap">
-      <p class="eyebrow">Squad fitness</p>
-      <h1>Show up<br><span class="red">or pay</span> <span class="outline">up</span></h1>
-      <p>Pledge on your weekly goal, let friends back you, and race everyone to finish the day's five exercises first.</p>
+      <h1>Show up<br><span class="red">or pay up</span></h1>
+      <p>Five exercises a day. The first five finishers score.</p>
       <div class="cta">
         <a class="btn" href="/app">Start training</a>
-        <a class="btn ghost" href="#race">How you win</a>
+        <a class="btn ghost" href="/how">How it works</a>
       </div>
     </div>
   </div>
 
-  <div class="ticker" aria-hidden="true">
-    <div><span>Run 2 km</span>★<span>50 jumping jacks</span>★<span>20 squats</span>★<span>15 push-ups</span>★<span>60 s plank</span>★<span>20 burpees</span>★<span>Run 2 km</span>★<span>50 jumping jacks</span>★<span>20 squats</span>★<span>15 push-ups</span>★<span>60 s plank</span>★<span>20 burpees</span>★</div>
-  </div>
-
-  <section id="train">
-    <div class="wrap">
-      <h2 class="title">No solo <span class="red">excuses</span></h2>
-      <p class="sub">Habit apps are easy to quit. A squad that has money behind you is harder to ignore.</p>
-      <div class="wall">
-        <figure class="tile"><img src="/img/lifter.jpg" alt="Athlete lifting dumbbells in a dark gym" loading="lazy" width="900" height="1100"><figcaption><h3>Squad pledges</h3><p>One weekly goal. Miss it and your pledge goes to those who didn't.</p></figcaption></figure>
-        <figure class="tile square"><img src="/img/dumbbell.jpg" alt="A single dumbbell lit red" loading="lazy" width="900" height="900"><figcaption><h3>Vouching</h3><p>Back a friend. Win with them, or lose half your stake.</p></figcaption></figure>
-        <figure class="tile square"><video autoplay muted loop playsinline preload="metadata" poster="/img/balls.jpg"><source src="/video/ropes.mp4" type="video/mp4"></video><figcaption><h3>Daily five</h3><p>The same five exercises for everyone, Sunday to Friday.</p></figcaption></figure>
-        <figure class="tile"><img src="/img/sprinter.jpg" alt="Sprinter leaving the starting blocks" loading="lazy" width="900" height="1100"><figcaption><h3>Race to finish</h3><p>The first five to complete the day score points.</p></figcaption></figure>
-        <figure class="tile"><img src="/img/kickboxer.jpg" alt="Kickboxer training" loading="lazy" width="900" height="1200"><figcaption><h3>Voice coach</h3><p>It reads your numbers and counts you through.</p></figcaption></figure>
-        <figure class="tile"><img src="/img/runners.jpg" alt="A group of runners" loading="lazy" width="900" height="1100"><figcaption><h3>Your people</h3><p>Squads of up to eight, with a live leaderboard.</p></figcaption></figure>
-        <figure class="tile"><img src="/img/athletes.jpg" alt="Two athletes resting in a gym" loading="lazy" width="900" height="1100"><figcaption><h3>Streaks</h3><p>Hit the goal and it grows. Miss once and it resets.</p></figcaption></figure>
-        <figure class="tile"><img src="/img/track.jpg" alt="Runners on a dark track" loading="lazy" width="900" height="1100"><figcaption><h3>Real steps</h3><p>Synced from Health Connect on Android.</p></figcaption></figure>
-      </div>
+  <section>
+    <div class="wrap cards">
+      <article class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <h3>Squad up</h3>
+        <p>One weekly goal with up to eight friends.</p>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <h3>Do the five</h3>
+        <p>The same five exercises for everyone, six days a week.</p>
+      </article>
+      <article class="card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <h3>Take the week</h3>
+        <p>Top score claims the prize from the vault.</p>
+      </article>
     </div>
   </section>
 
-  <section class="race" id="race">
+  <section style="padding-top:0">
+    <div class="wrap wall">
+      <figure class="tile"><img src="/img/lifter.jpg" alt="Athlete with dumbbells" loading="lazy" width="900" height="1100"><figcaption>Lift</figcaption></figure>
+      <figure class="tile square"><img src="/img/dumbbell.jpg" alt="Dumbbell lit red" loading="lazy" width="900" height="900"><figcaption>Commit</figcaption></figure>
+      <figure class="tile"><img src="/img/sprinter.jpg" alt="Sprinter at the start" loading="lazy" width="900" height="1100"><figcaption>Race</figcaption></figure>
+      <figure class="tile square"><video autoplay muted loop playsinline preload="metadata" poster="/img/balls.jpg"><source src="/video/ropes.mp4" type="video/mp4"></video><figcaption>Sweat</figcaption></figure>
+      <figure class="tile"><img src="/img/runners.jpg" alt="Group of runners" loading="lazy" width="900" height="1100"><figcaption>Together</figcaption></figure>
+      <figure class="tile"><img src="/img/track.jpg" alt="Runners on a track" loading="lazy" width="900" height="1100"><figcaption>Repeat</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="race">
     <div class="wrap">
-      <h2 class="title">First <span class="red">five</span> score</h2>
-      <p class="sub">Finish all five exercises before everyone else. The week's top scorer takes 20 devnet USDC on Saturday; ties split it.</p>
+      <h2 class="head">First five <span class="red">score</span></h2>
       <div class="podium">
         <div class="place"><strong>5</strong><span>1st</span></div>
         <div class="place"><strong>4</strong><span>2nd</span></div>
@@ -160,44 +104,34 @@
         <div class="place"><strong>2</strong><span>4th</span></div>
         <div class="place"><strong>1</strong><span>5th</span></div>
       </div>
-      <table>
-        <tr><th>Day</th><th>Theme</th><th>Opens with</th></tr>
-        <tr><td>Sun</td><td>Cardio</td><td>Run 2 km</td></tr>
-        <tr><td>Mon</td><td>Calisthenics</td><td>15 push-ups</td></tr>
-        <tr><td>Tue</td><td>Jump day</td><td>100 skips</td></tr>
-        <tr><td>Wed</td><td>Cardio</td><td>Run 2.5 km</td></tr>
-        <tr><td>Thu</td><td>Calisthenics</td><td>20 push-ups</td></tr>
-        <tr><td>Fri</td><td>Mixed</td><td>Jog 15 min</td></tr>
-        <tr><td>Sat</td><td>Rest</td><td>Results and prize</td></tr>
-      </table>
+      <p class="prize"><img src="/brand/usdc.png" alt="USDC"><span><span class="num">20</span> test USDC every week, on Solana devnet.</span></p>
     </div>
   </section>
 
-  <div class="band">
-    <video autoplay muted loop playsinline preload="metadata" poster="/img/lifter.jpg"><source src="/video/ropes.mp4" type="video/mp4"></video>
+  <section style="padding-top:0">
     <div class="wrap">
-      <h2>Earn your<br>rest day</h2>
-      <a class="btn" href="/app">Open the demo</a>
-    </div>
-  </div>
-
-  <section id="app">
-    <div class="wrap">
-      <h2 class="title">Inside the <span class="red">app</span></h2>
-      <p class="sub">Screens from the current prototype.</p>
-      <div class="phones">
-        <div class="phone"><img src="/img/home.png" alt="Home screen" loading="lazy"></div>
-        <div class="phone"><img src="/img/squad.png" alt="Squad leaderboard screen" loading="lazy"></div>
-        <div class="phone"><img src="/img/coach.png" alt="Voice coach screen" loading="lazy"></div>
+      <h2 class="head">Built with</h2>
+      <div class="logos">
+        <a class="logo-chip" href="https://solana.com" target="_blank" rel="noopener"><img src="/brand/solana.png" alt="">Solana</a>
+        <a class="logo-chip" href="https://supabase.com" target="_blank" rel="noopener"><img src="/brand/supabase.png" alt="">Supabase</a>
+        <a class="logo-chip" href="https://elevenlabs.io" target="_blank" rel="noopener"><img src="/brand/elevenlabs.png" alt="">ElevenLabs</a>
+        <a class="logo-chip" href="https://firecrawl.dev" target="_blank" rel="noopener"><img src="/brand/firecrawl.png" alt="">Firecrawl</a>
+        <a class="logo-chip" href="https://expo.dev" target="_blank" rel="noopener"><img src="/brand/expo.png" alt="">Expo</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    SquadFit is a prototype using play money: no real funds move, and the daily-race program runs on Solana devnet but the app is not connected to it yet. Exercise counts are partly self-reported, so this is not cheat-proof. Photos from Pexels, video from Mixkit. MIT licensed code.
+  <div class="wrap row">
+    <a href="/app">App</a>
+    <a href="/how">How it works</a>
+    <a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener">Program</a>
+    <span>Devnet prototype. Photos: Pexels. Video: Mixkit.</span>
   </div>
+  <div class="watermark" aria-hidden="true">SquadFit</div>
 </footer>
+
+<script src="/nav.js"></script>
 </body>
 </html>
