@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Linking } from 'react-native';
+import { Image, Linking, View } from 'react-native';
 
 import { ProfileForm } from '@/components/ProfileForm';
-import { Button, Card, Screen, Txt } from '@/components/ui';
+import { Button, Card, Choice, Screen, Txt, styles } from '@/components/ui';
 import { chain } from '@/lib/chain';
 import { errorText } from '@/lib/format';
 import { explorerAddress, unlinkWallet } from '@/lib/onchain';
@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase';
 export default function ProfileScreen() {
   const { profile, refreshProfile } = useSession();
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<'wallet' | 'details'>('wallet');
   const [error, setError] = useState<string>();
 
   async function run(action: () => Promise<unknown>) {
@@ -28,44 +29,52 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <Card>
-        <Txt variant="heading">Solana wallet</Txt>
-        {profile?.wallet_address ? (
-          <>
-            <Txt>
-              {profile.wallet_address.slice(0, 6)}…{profile.wallet_address.slice(-6)}
-            </Txt>
-            <Txt variant="muted">Devnet. Your race points and prizes go to this wallet.</Txt>
-            <Button
-              title="View on Explorer"
-              icon="open-outline"
-              secondary
-              onPress={() => Linking.openURL(explorerAddress(profile.wallet_address!))}
+      <Choice<'wallet' | 'details'>
+        value={tab}
+        onChange={setTab}
+        options={[
+          { label: 'Wallet', value: 'wallet' },
+          { label: 'Details', value: 'details' },
+        ]}
+      />
+      {tab === 'wallet' && (
+        <Card>
+          <View style={styles.inline}>
+            <Image
+              source={require('../../public/brands/solana.png')}
+              style={{ width: 32, height: 32, borderRadius: 8 }}
             />
-            <Button
-              title="Disconnect"
-              secondary
-              busy={busy}
-              onPress={() => run(unlinkWallet)}
-            />
-          </>
-        ) : (
-          <>
-            <Txt variant="muted">
-              Connect Phantom or Solflare set to devnet. You will be asked to sign a message; it
-              costs nothing and moves nothing.
-            </Txt>
-            <Button
-              title="Connect wallet"
-              icon="wallet"
-              busy={busy}
-              onPress={() => run(() => chain.connect())}
-            />
-          </>
-        )}
-        {error && <Txt variant="error">{error}</Txt>}
-      </Card>
-      <ProfileForm submitLabel="Save profile" />
+            <Txt variant="heading">Solana wallet</Txt>
+          </View>
+          {profile?.wallet_address ? (
+            <>
+              <Txt>
+                {profile.wallet_address.slice(0, 6)}…{profile.wallet_address.slice(-6)}
+              </Txt>
+              <Txt variant="muted">Devnet</Txt>
+              <Button
+                title="View on Explorer"
+                icon="open-outline"
+                secondary
+                onPress={() => Linking.openURL(explorerAddress(profile.wallet_address!))}
+              />
+              <Button title="Disconnect" secondary busy={busy} onPress={() => run(unlinkWallet)} />
+            </>
+          ) : (
+            <>
+              <Txt variant="muted">Phantom or Solflare on devnet. Signing is free.</Txt>
+              <Button
+                title="Connect wallet"
+                icon="wallet"
+                busy={busy}
+                onPress={() => run(() => chain.connect())}
+              />
+            </>
+          )}
+          {error && <Txt variant="error">{error}</Txt>}
+        </Card>
+      )}
+      {tab === 'details' && <ProfileForm submitLabel="Save profile" />}
       <Button title="Sign out" secondary onPress={() => supabase.auth.signOut()} />
     </Screen>
   );
