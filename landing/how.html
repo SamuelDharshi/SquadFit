@@ -71,16 +71,25 @@
       <li>80% of the pool goes to those who hit the goal, 20% to their vouchers.</li>
       <li>You cannot vouch for yourself, or for someone who vouched for you that week.</li>
     </ul>
-    <p class="muted">Squad pledges are recorded off-chain today. No money moves.</p>
+    <p class="muted">Pledges and vouches are held by a Solana program until the week is settled. Devnet test USDC.</p>
   </div>
 
   <div role="tabpanel" id="chain" hidden>
-    <p>The daily race runs on Solana devnet. The program assigns finish order and points, holds the prize and pays the winner.</p>
+    <p>Two programs on Solana devnet: one runs the daily race, one holds squad stakes and splits them.</p>
     <table>
-      <tr><th>Program</th><td><a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener"><code>FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W</code></a></td></tr>
+      <tr><th>Squads program</th><td><a href="https://explorer.solana.com/address/4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2?cluster=devnet" target="_blank" rel="noopener"><code>4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2</code></a></td></tr>
+      <tr><th>Race program</th><td><a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener"><code>FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W</code></a></td></tr>
       <tr><th>Test USDC mint</th><td><a href="https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet" target="_blank" rel="noopener"><code>HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY</code></a></td></tr>
     </table>
-    <h3>One real week</h3>
+    <h3>One squad week</h3>
+    <table>
+      <tr><th>Step</th><th>Transaction</th></tr>
+      <tr><td>Pledge</td><td><a href="https://explorer.solana.com/tx/bdDMfFqH8ntR9x53YvV8766yy3nAJhGfeXNiKDYoJzbzfvpVispY7ujzjji2vRwC4iR7Jp2GVi4Rhj4RvENYxSV?cluster=devnet" target="_blank" rel="noopener"><code>bdDMfFqH…ENYxSV</code></a></td></tr>
+      <tr><td>Vouch</td><td><a href="https://explorer.solana.com/tx/5qLrE5vbuyFe52UPNvaYFzY88rnDt6QRkDjQwZQ1m9jMJXhxgWPfUGCfCreRB2aUr3c9C16CFWANC3aGucHJkXj?cluster=devnet" target="_blank" rel="noopener"><code>5qLrE5vb…JkXj</code></a></td></tr>
+      <tr><td>Settled</td><td><a href="https://explorer.solana.com/tx/2o7T7E542EfgmfZ6dcp4E5wk8QjoQyLtzQffenoGtWtewBWgeuceGvNBU89AupsuxcKzmxk6GM93NLmFPYdcSJD?cluster=devnet" target="_blank" rel="noopener"><code>2o7T7E54…cSJD</code></a></td></tr>
+      <tr><td>Claimed</td><td><a href="https://explorer.solana.com/tx/3DFTuvTcPU5AL5g1TqV8WnvdcnrET1WC86DYKZiN4wM6yVeazNGgfGymYptz1stKJN9zWTFQqqkmQqRpvqYqn5Gj?cluster=devnet" target="_blank" rel="noopener"><code>3DFTuvTc…n5Gj</code></a></td></tr>
+    </table>
+    <h3>One race week</h3>
     <table>
       <tr><th>Step</th><th>Transaction</th></tr>
       <tr><td>Prize locked</td><td><a href="https://explorer.solana.com/tx/3abJqMN9WtAknAahnZmTiuhfH4jkcpp3acnuBHXfYJH4BRtqif96uq8iby2ZfYkdEjRz8L22UnTzTLpXHa9hoq2d?cluster=devnet" target="_blank" rel="noopener"><code>3abJqMN9…a9hoq2d</code></a></td></tr>
@@ -98,7 +107,7 @@
       <tr><td>Reps</td><td>Self-counted, at least 2 seconds each</td></tr>
     </table>
     <p>A server key tells the program that a player finished. Finish order, points and payout are decided by the program.</p>
-    <p class="muted">This is not cheat-proof. Demo weeks shorten every target and time runs in the app.</p>
+    <p class="muted">This is not cheat-proof.</p>
   </div>
 </main>
 

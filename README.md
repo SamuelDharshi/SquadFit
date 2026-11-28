@@ -5,7 +5,7 @@
 <h1 align="center">SquadFit</h1>
 
 <p align="center"><b>Show up or pay up.</b><br>
-A daily fitness race and squad accountability app, with the prize held and paid by a Solana program.</p>
+A daily fitness race and squad accountability app. Prizes, pledges and vouches are held and paid by Solana programs.</p>
 
 <p align="center">
   <img src="docs/screenshots/landing.png" width="820" alt="SquadFit landing page">
@@ -28,7 +28,7 @@ A daily fitness race and squad accountability app, with the prize held and paid 
 - [Sequence diagram](#sequence-diagram)
 - [How to use the app](#how-to-use-the-app)
 - [Architecture](#architecture)
-- [The Solana program](#the-solana-program)
+- [The Solana programs](#the-solana-programs)
 - [Sponsor technology](#sponsor-technology)
 - [Run it yourself](#run-it-yourself)
 
@@ -50,8 +50,9 @@ goal and your pledge, plus half of their stake, goes to the people who did the w
 ### Why put it on a blockchain?
 
 A leaderboard in a normal database can be edited by whoever runs it. Here the **program** assigns the
-finish order and points, keeps the list of leaders, holds the prize and pays only the winner. Anyone
-can check each step on Solana Explorer.
+finish order and points, keeps the list of leaders, holds the prize and pays only the winner. Squad
+pledges and vouches sit in a program vault until the week is settled. Anyone can check each step on
+Solana Explorer.
 
 ### Who it is for
 
@@ -76,12 +77,22 @@ roommates chasing 50,000 steps, a first-year learning to train, a club captain k
 
 | | |
 | --- | --- |
-| Program | [`FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W`](https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet) |
+| Daily race program | [`FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W`](https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet) |
 | Test USDC mint | [`HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY`](https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet) |
 | 20 USDC locked in the prize vault | [transaction](https://explorer.solana.com/tx/3abJqMN9WtAknAahnZmTiuhfH4jkcpp3acnuBHXfYJH4BRtqif96uq8iby2ZfYkdEjRz8L22UnTzTLpXHa9hoq2d?cluster=devnet) |
 | First finisher recorded | [transaction](https://explorer.solana.com/tx/31fpx1P5Cjrj4bfxWKrtYws2Bsy5iBFHM1ZgB2BBUPso5eNXSsYuUA62kK8oRCFKbB5vpPESGthhMVb8SjrXG3yt?cluster=devnet) |
-| Week settled | [transaction](https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet) |
-| Prize claimed | [transaction](https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet) |
+| Race week settled | [transaction](https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet) |
+| Race prize claimed | [transaction](https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet) |
+
+**A squad week, where one member hit the goal and one missed** (2.5 USDC redistributed):
+
+| | |
+| --- | --- |
+| Squads program | [`4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2`](https://explorer.solana.com/address/4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2?cluster=devnet) |
+| Pledge locked | [transaction](https://explorer.solana.com/tx/bdDMfFqH8ntR9x53YvV8766yy3nAJhGfeXNiKDYoJzbzfvpVispY7ujzjji2vRwC4iR7Jp2GVi4Rhj4RvENYxSV?cluster=devnet) |
+| Vouch placed | [transaction](https://explorer.solana.com/tx/5qLrE5vbuyFe52UPNvaYFzY88rnDt6QRkDjQwZQ1m9jMJXhxgWPfUGCfCreRB2aUr3c9C16CFWANC3aGucHJkXj?cluster=devnet) |
+| Squad week settled | [transaction](https://explorer.solana.com/tx/2o7T7E542EfgmfZ6dcp4E5wk8QjoQyLtzQffenoGtWtewBWgeuceGvNBU89AupsuxcKzmxk6GM93NLmFPYdcSJD?cluster=devnet) |
+| Winner claimed 5 USDC | [transaction](https://explorer.solana.com/tx/3DFTuvTcPU5AL5g1TqV8WnvdcnrET1WC86DYKZiN4wM6yVeazNGgfGymYptz1stKJN9zWTFQqqkmQqRpvqYqn5Gj?cluster=devnet) |
 
 ## How it works
 
@@ -251,19 +262,17 @@ transaction on Solana Explorer.
 On the rest day open **Weekly results**, tap **Settle the week**, and if you won, **Claim**.
 
 ### 6. Squads
-1. **Squads → Create a squad**: name, goal type, target, pledge, week length.
+1. Connect your wallet first, then **Squads → Create a squad**: name, goal type, target, pledge
+   (1 to 10 USDC) and week length.
 2. Invite friends from the **Invite** tab (QR, code or link).
-3. In the **Week** tab, tap **Pledge**.
-4. In the **Board** tab, pick an amount and **Vouch** for a friend.
-5. After the deadline, tap **Settle week**.
+3. Tap **Get test USDC** once.
+4. In the **Week** tab, tap **Pledge** and approve it in your wallet.
+5. In the **Board** tab, pick an amount (up to 5 USDC) and **Vouch** for a friend who has pledged.
+6. After the deadline, tap **Settle week**, then **Claim** what the week owes you.
 
 ### 7. Coach and plans
 Tap **Talk to coach** on Home. To import a plan, choose **Import a plan from a link** and paste the
 address of a workout page.
-
-### Trying it in a few minutes (demo week)
-On **Today**, tap **Start demo week**. Each day lasts 3 minutes and targets are much shorter, so the
-rest day arrives after 18 minutes. Runs are timed in the app and not verified in this mode.
 
 ## Architecture
 
@@ -297,17 +306,20 @@ flowchart LR
 ### What is trusted and what is not
 
 ```
-  TRUSTED (server oracle)          DECIDED BY THE PROGRAM
+  TRUSTED (server)                 DECIDED BY THE PROGRAMS
   ------------------------         ----------------------
-  "this player finished"           finish order
-                                   points
-                                   weekly leaders
-                                   prize custody and payout
+  "this player finished"           finish order and points
+  weekly step totals               weekly leaders
+  who may join a squad             custody of every stake
+                                   the 80/20 split and payouts
+                                   streaks
 ```
 
-## The Solana program
+## The Solana programs
 
-Written with Anchor in [`program/`](program/programs/squadfit/src/lib.rs).
+Both are written with Anchor, in [`program/`](program/programs).
+
+### Daily race ([`squadfit`](program/programs/squadfit/src/lib.rs))
 
 | Instruction | Who | What |
 | --- | --- | --- |
@@ -317,21 +329,29 @@ Written with Anchor in [`program/`](program/programs/squadfit/src/lib.rs).
 | `claim_prize` | Winner | Moves their share from the vault |
 | `reclaim_prize` | Week admin | Refund if nobody scored |
 
-| Account | Holds |
-| --- | --- |
-| `SeasonWeek` | Admin, oracle, mint, timing, prize, leaders, claim flags |
-| `DayMilestone` | Finish counter and the first five wallets |
-| `PlayerWeekScore` | Points per day and the total |
-| Prize vault | Test USDC owned by the week's program address |
+### Squads ([`squads`](program/programs/squads/src/lib.rs))
 
-Tests cover 5-4-3-2-1 order and sixth getting nothing, double completion, tie splitting, settling
-too early, and refunds.
+| Instruction | Who | What |
+| --- | --- | --- |
+| `create_squad` | Squad authority | Sets the goal and pledge, opens the vault |
+| `join_squad` | Member and authority | Adds a member (at most 8) and their streak record |
+| `pledge` | Member | Locks the weekly pledge |
+| `vouch` | Member | Stakes behind another member; no self or reciprocal vouching |
+| `report_progress` | Oracle, after the deadline | Records a member's total |
+| `settle_squad_week` | Anyone, after the deadline | Splits the pool and updates streaks |
+| `claim_squad` | Member | Takes what the week owes them |
+
+If the oracle never reports, everyone is refunded after three days.
+
+Tests cover the 5-4-3-2-1 order, double completion, tie splitting, early settlement and refunds for
+the race; and all-hit, one miss with a voucher, all-miss, the vouching rules, deadlines and the
+oracle grace period for squads.
 
 ## Sponsor technology
 
 | | Used for | Code |
 | --- | --- | --- |
-| <img src="app/public/brands/solana.png" width="20"> Solana | Daily race, prize vault, claims | [`program/`](program/programs/squadfit/src/lib.rs), [`chain.ts`](supabase/functions/_shared/chain.ts) |
+| <img src="app/public/brands/solana.png" width="20"> Solana | Daily race, squad pledges and vouches, vaults, claims | [`program/`](program/programs), [`chain.ts`](supabase/functions/_shared/chain.ts), [`squad`](supabase/functions/squad/index.ts) |
 | <img src="app/public/brands/supabase.png" width="20"> Supabase | Auth, Postgres with row level security, edge functions, realtime | [`supabase/`](supabase/migrations) |
 | <img src="app/public/brands/elevenlabs.png" width="20"> ElevenLabs | Voice coach agent and spoken reminders | [`coach-tools`](supabase/functions/coach-tools/index.ts) |
 | <img src="app/public/brands/firecrawl.png" width="20"> Firecrawl | Import a workout plan from any link | [`import-plan`](supabase/functions/import-plan/index.ts) |
@@ -392,10 +412,9 @@ node scripts/chain-demo.mjs                   # a whole prize week on devnet
 ## Status
 
 - Devnet only. No real money.
-- The daily race and prize are on-chain. Squad pledges are recorded off-chain.
+- The daily race, prizes, squad pledges, vouches, settlement and streaks are on-chain.
 - Runs are checked through Health Connect, planks by a timer, reps are self-reported.
 - Voice features need an ElevenLabs account with active access.
-- Demo weeks shorten every target so a week fits on stage.
 
 ## Timeline
 
