@@ -52,12 +52,13 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "SquadFit uses the camera to scan squad invite codes.",
+          "cameraPermission": "SquadFit uses the camera to count your reps and to scan team invite codes. Video stays on your phone.",
           "recordAudioAndroid": true
         }
       ],
       "expo-asset",
-      "./plugins/with-ninja-path"
+      "./plugins/with-ninja-path",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
