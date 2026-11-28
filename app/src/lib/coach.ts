@@ -63,3 +63,29 @@ export async function scheduleDailyReminder(hour = 19): Promise<boolean> {
   });
   return true;
 }
+
+/** A local notification on the rest day, so the next week's deposit is not missed. */
+export async function scheduleDepositReminder(when: Date, weekNo: number): Promise<boolean> {
+  if (when.getTime() <= Date.now()) return false;
+  await Notifications.setNotificationChannelAsync(CHANNEL, {
+    name: 'Coach reminders',
+    importance: Notifications.AndroidImportance.DEFAULT,
+  });
+  const { granted } = await Notifications.requestPermissionsAsync();
+  if (!granted) return false;
+  // One pending reminder per week, however often the screen is opened.
+  await Notifications.scheduleNotificationAsync({
+    identifier: `deposit-week-${weekNo}`,
+    content: {
+      title: `Week ${weekNo}`,
+      body: `Deposit for week ${weekNo} to stay in the race.`,
+      data: { url: '/coach?reminder=1' },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      channelId: CHANNEL,
+      date: when,
+    },
+  });
+  return true;
+}

@@ -17,3 +17,7 @@ export async function announceExercise(position: number): Promise<void> {
 export async function scheduleDailyReminder(): Promise<boolean> {
   return false;
 }
+
+export async function scheduleDepositReminder(_when: Date, _weekNo: number): Promise<boolean> {
+  return false;
+}
