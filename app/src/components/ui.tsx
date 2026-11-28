@@ -15,7 +15,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { font, radius, spacing, useColors } from '@/theme';
@@ -47,7 +47,7 @@ export function Screen({
         </PhotoHero>
       ) : (
         hero && (
-          <View style={[styles.hero, { paddingTop: insets.top + spacing.lg }]}>{hero}</View>
+          <View style={[styles.header, { paddingTop: insets.top + spacing.lg }]}>{hero}</View>
         )
       )}
       <View
@@ -108,7 +108,16 @@ export function Card({
 }
 
 type Variant =
-  'display' | 'title' | 'heading' | 'body' | 'muted' | 'label' | 'warning' | 'error';
+  | 'hero'
+  | 'display'
+  | 'number'
+  | 'title'
+  | 'heading'
+  | 'body'
+  | 'muted'
+  | 'label'
+  | 'warning'
+  | 'error';
 
 export function Txt({
   children,
@@ -304,7 +313,7 @@ export function Stat({
   return (
     <Card tone={tone} style={{ flex: 1 }}>
       <Ionicons name={icon} size={22} color="#FFFFFF" />
-      <Txt variant="title" color="#FFFFFF">
+      <Txt variant="number" color="#FFFFFF">
         {value}
       </Txt>
       <Txt variant="label" color="#FFFFFF">
@@ -314,22 +323,21 @@ export function Stat({
   );
 }
 
+/** The SquadFit mark (same paths as public/logo.svg). */
 export function Logo({ size = 56 }: { size?: number }) {
   const c = useColors();
   return (
-    <View
-      style={[
-        styles.logo,
-        { width: size, height: size, borderRadius: size * 0.32, backgroundColor: c.primary },
-      ]}>
-      <Ionicons name="flash" size={size * 0.55} color="#FFFFFF" />
-    </View>
+    <Svg width={size} height={(size * 32) / 36} viewBox="0 0 36 32" accessibilityLabel="SquadFit">
+      <Path d="M2 28 7 16h5L7 28Z" fill={c.primary} />
+      <Path d="M11 28 18.5 10h5L16 28Z" fill={c.primary} />
+      <Path d="M20 28 30 4h5L25 28Z" fill={c.primary} />
+    </Svg>
   );
 }
 
 export const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.md, gap: spacing.md },
-  hero: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm },
+  header: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm },
   photo: { justifyContent: 'flex-end', padding: spacing.lg, gap: spacing.xs, overflow: 'hidden' },
   photoInset: { borderRadius: radius.lg, overflow: 'hidden', padding: spacing.md },
   slash: { width: 56, height: 6, backgroundColor: '#FF1F3D', marginBottom: spacing.xs },
@@ -340,12 +348,14 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.07)',
   },
-  display: { fontFamily: font.heavy, fontSize: 48, letterSpacing: 0.5 },
-  title: { fontFamily: font.heavy, fontSize: 32, letterSpacing: 0.5, textTransform: 'uppercase' },
-  heading: { fontFamily: font.heavy, fontSize: 20, letterSpacing: 0.6, textTransform: 'uppercase' },
+  hero: { fontFamily: font.hero, fontSize: 44 },
+  display: { fontFamily: font.mono, fontSize: 40, letterSpacing: -1 },
+  number: { fontFamily: font.mono, fontSize: 26 },
+  title: { fontFamily: font.heavy, fontSize: 28 },
+  heading: { fontFamily: font.title, fontSize: 19 },
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 23 },
   muted: { fontFamily: font.regular, fontSize: 15, lineHeight: 20 },
-  label: { fontFamily: font.bold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase' },
+  label: { fontFamily: font.semibold, fontSize: 13 },
   warning: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
   error: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
   button: {
@@ -358,7 +368,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
-  buttonText: { fontFamily: font.bold, fontSize: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
+  buttonText: { fontFamily: font.bold, fontSize: 16 },
   fieldLabel: { fontFamily: font.bold, fontSize: 14 },
   input: {
     fontFamily: font.regular,
@@ -388,7 +398,6 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { fontFamily: font.heavy, fontSize: 18 },
-  logo: { alignItems: 'center', justifyContent: 'center' },
   ringCentre: {
     position: 'absolute',
     top: 0,

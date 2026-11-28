@@ -1,6 +1,7 @@
 /**
  * Black and red. The app is always dark, so photos and the red accent carry it.
- * Anton for headlines, Barlow for everything else.
+ * Geist Pixel for the hero, Bricolage Grotesque for titles, Space Grotesk for text,
+ * JetBrains Mono for numbers.
  */
 const colors = {
   background: '#0A0A0B',
@@ -26,10 +27,13 @@ export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
 export const radius = { md: 8, lg: 16, button: 8, pill: 999 };
 
 export const font = {
-  regular: 'Barlow_400Regular',
-  semibold: 'Barlow_600SemiBold',
-  bold: 'Barlow_700Bold',
-  heavy: 'Anton_400Regular',
+  regular: 'SpaceGrotesk_400Regular',
+  semibold: 'SpaceGrotesk_600SemiBold',
+  bold: 'SpaceGrotesk_700Bold',
+  title: 'BricolageGrotesque_700Bold',
+  heavy: 'BricolageGrotesque_800ExtraBold',
+  hero: 'GeistPixel',
+  mono: 'JetBrainsMono_700Bold',
 };
 
 export const photos = {

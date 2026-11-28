@@ -39,7 +39,7 @@ export default function SignIn() {
       hero={
         <>
           <Logo size={52} />
-          <Txt variant="display">SQUADFIT</Txt>
+          <Txt variant="hero">SquadFit</Txt>
           <Txt variant="muted">Your friends, your goals, something on the line.</Txt>
         </>
       }>

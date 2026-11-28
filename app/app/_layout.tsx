@@ -1,10 +1,14 @@
-import { Anton_400Regular } from '@expo-google-fonts/anton';
 import {
-  Barlow_400Regular,
-  Barlow_600SemiBold,
-  Barlow_700Bold,
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from '@expo-google-fonts/bricolage-grotesque';
+import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
+import {
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
   useFonts,
-} from '@expo-google-fonts/barlow';
+} from '@expo-google-fonts/space-grotesk';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -73,10 +77,13 @@ function Navigator() {
 export default function RootLayout() {
   const c = useColors();
   const [fontsLoaded, fontError] = useFonts({
-    Anton_400Regular,
-    Barlow_400Regular,
-    Barlow_600SemiBold,
-    Barlow_700Bold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
+    JetBrainsMono_700Bold,
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+    GeistPixel: require('../assets/fonts/GeistPixel-Square.ttf'),
   });
   const theme = {
     ...DarkTheme,

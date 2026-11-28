@@ -49,7 +49,7 @@ export default function Results() {
         <Txt variant="label" color={c.primary}>
           {week.settled_at ? (winners.length > 1 ? 'Joint winners' : 'Winner') : 'Prize'}
         </Txt>
-        <Txt variant="display">
+        <Txt variant="title">
           {winners.length
             ? winners.map((w) => w.display_name).join(' & ')
             : usdc(Number(week.prize_amount))}

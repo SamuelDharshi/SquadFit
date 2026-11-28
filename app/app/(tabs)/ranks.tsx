@@ -20,7 +20,7 @@ function Row({ row, tab, mine }: { row: BoardRow; tab: BoardTab; mine: boolean }
   return (
     <Card tone={mine ? 'soft' : undefined}>
       <View style={styles.inline}>
-        <Txt variant="title" color={row.finish_rank === 1 ? c.primary : c.muted} style={{ width: 44 }}>
+        <Txt variant="number" color={row.finish_rank === 1 ? c.primary : c.muted} style={{ width: 44 }}>
           {row.finish_rank}
         </Txt>
         <Avatar name={row.display_name} highlight={mine} />
@@ -31,7 +31,7 @@ function Row({ row, tab, mine }: { row: BoardRow; tab: BoardTab; mine: boolean }
           </Txt>
           {tab === 'all' && <Txt variant="muted">{row.wins ?? 0} weekly wins</Txt>}
         </View>
-        <Txt variant="title">{row.points}</Txt>
+        <Txt variant="number">{row.points}</Txt>
         {row.tx_signature ? (
           <Pressable
             accessibilityRole="link"
