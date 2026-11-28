@@ -13,6 +13,8 @@ and a Solana program pays the winners.</p>
   <a href="https://squadfit-ten.vercel.app"><b>mirror</b></a> &nbsp;·&nbsp;
   <a href="https://squadfit-ten.vercel.app/app"><b>open the app</b></a> &nbsp;·&nbsp;
   <a href="https://squadfit-ten.vercel.app/pitch"><b>pitch deck</b></a> &nbsp;·&nbsp;
+  <a href="docs/demo/squadfit-demo.webm"><b>demo video</b></a> &nbsp;·&nbsp;
+  <a href="https://publish.solanamobile.com/dapp/xyz.squadfit.app"><b>dApp Store listing</b></a> &nbsp;·&nbsp;
   <a href="FEEDBACK.md"><b>sponsor feedback</b></a>
 </p>
 
@@ -54,8 +56,9 @@ and a Solana program pays the winners.</p>
 9. [Architecture](#architecture)
 10. [The Solana program](#the-solana-program)
 11. [Proof on devnet](#proof-on-devnet)
-12. [Run it yourself](#run-it-yourself)
-13. [What works and what does not](#what-works-and-what-does-not)
+12. [Solana dApp Store](#solana-dapp-store)
+13. [Run it yourself](#run-it-yourself)
+14. [What works and what does not](#what-works-and-what-does-not)
 
 ## The idea
 
@@ -333,9 +336,9 @@ API keys stay in Supabase function secrets; the app only receives a short-lived 
 [`setup-elevenlabs.mjs`](web/setup-elevenlabs.mjs)). Functions only voice sentences they build
 themselves, so nobody can use them to speak arbitrary text.
 
-**Current state:** conversation tokens are issued, but text-to-speech requests are being refused for
-our free ElevenLabs account, so spoken audio does not play at the moment. The agent's prompt also
-still describes the earlier squad rules.
+**Current state:** conversation tokens are issued, but ElevenLabs is refusing text-to-speech for our
+free account. Until that lifts, the same sentences are read aloud by the device's own voice, so
+the spoken features still work on the web.
 
 ## Architecture
 
@@ -417,6 +420,15 @@ A whole week with 3-minute days has run on devnet
 paid, then week 2 opened with harder exercises and the comeback point was awarded. The four-week
 season is covered by the program's tests but has not been run on devnet.
 
+## Solana dApp Store
+
+| | |
+| --- | --- |
+| Publisher Portal listing | [https://publish.solanamobile.com/dapp/xyz.squadfit.app](https://publish.solanamobile.com/dapp/xyz.squadfit.app) (opens for the publisher after sign-in) |
+| Package | `xyz.squadfit.app` |
+| Status | **Draft.** The listing is created; the App NFT is not minted and no release is submitted yet, so the app is not in the store |
+| Notes | [docs/dapp-store.md](docs/dapp-store.md) |
+
 ## Run it yourself
 
 Needs Node 22+, a Supabase project, and for Android JDK 17 with the Android SDK.
@@ -490,7 +502,7 @@ bash program/build.sh test               # LiteSVM program tests
 | Deposits, daily race, settlement, claims, week rollover on devnet | Working |
 | Four-week season and champion badge | Pass program tests; not run on devnet |
 | Camera rep counting | Works in the browser; not yet tuned on real reps or tried on a phone |
-| Voice | Speech is currently refused by ElevenLabs for our account |
+| Voice | ElevenLabs speech is refused for our account; the device's voice stands in |
 | Android release build | Not rebuilt since the team challenge |
 | Sharing results | Text only, no image yet |
 
