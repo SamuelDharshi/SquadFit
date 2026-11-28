@@ -22,6 +22,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4',
 };
 
 /** The file for `path` inside `base`, or null. Never leaves `base`. */
@@ -51,10 +52,30 @@ createServer((req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
     return;
   }
-  res.writeHead(200, {
+  const size = statSync(file).size;
+  const headers = {
     'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
     'Cache-Control': 'no-cache',
-  });
+    'Accept-Ranges': 'bytes',
+  };
+  // Video players ask for byte ranges; Safari will not play without them.
+  const range = /^bytes=([0-9]+)-([0-9]*)$/.exec(req.headers.range ?? '');
+  if (range) {
+    const start = Number(range[1]);
+    const end = Math.min(range[2] ? Number(range[2]) : size - 1, size - 1);
+    if (start > end) {
+      res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+      return;
+    }
+    res.writeHead(206, {
+      ...headers,
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': end - start + 1,
+    });
+    createReadStream(file, { start, end }).pipe(res);
+    return;
+  }
+  res.writeHead(200, { ...headers, 'Content-Length': size });
   createReadStream(file).pipe(res);
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Landing  http://localhost:${PORT}`);
