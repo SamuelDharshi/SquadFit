@@ -40,7 +40,7 @@ beforeAll(async () => {
   for (const file of readdirSync(root + 'migrations').sort()) {
     await db.exec(read(`migrations/${file}`));
   }
-  await db.exec(read('seed.sql'));
+  await db.exec(read('tests/squads-seed.sql'));
 }, 60_000);
 
 describe('row level security', () => {
