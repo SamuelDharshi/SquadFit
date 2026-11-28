@@ -1,6 +1,6 @@
 /**
- * Mints the 4-week streak badge: a Token-2022 token that cannot be transferred.
- * The streak is read from the squads program, not from our database.
+ * Mints the season champion badge: a Token-2022 token that cannot be transferred.
+ * Who won is read from the teams program, not from our database.
  */
 import {
   AuthorityType,
@@ -20,32 +20,46 @@ import {
 import { createInitializeInstruction, pack } from 'npm:@solana/spl-token-metadata@0.1.6';
 import { connection, send, treasury, walletOf, web3 } from '../_shared/chain.ts';
 import { HttpError, admin, serve } from '../_shared/http.ts';
-import { squadsProgram } from '../_shared/squads-program.js';
+import {
+  chainSeason,
+  chainTeamWeek,
+  depositTeam,
+  readWeek,
+  seasonOf,
+  teams,
+} from '../_shared/team-chain.ts';
 
-const NEEDED = 4;
-const URI = 'https://raw.githubusercontent.com/SamuelDharshi/SquadFit/main/docs/badge.json';
-const squads = squadsProgram(web3);
+const URI = 'https://raw.githubusercontent.com/SamuelDharshi/SquadFit/main/docs/champion.json';
 
-serve(async ({ userId }) => {
+serve(async ({ userId, body }) => {
   const owner = await walletOf(userId);
   const service = admin();
+  const week = await readWeek(Number(body.weekId));
+  const first = seasonOf(week);
   const { data: existing } = await service
-    .from('badges')
+    .from('season_badges')
     .select('mint, tx_signature')
-    .or(`user_id.eq.${userId},wallet.eq.${owner.toBase58()}`)
+    .match({ first_chain: first, user_id: userId })
     .maybeSingle();
   if (existing) return { mint: existing.mint, signature: existing.tx_signature };
 
-  const info = await connection.getAccountInfo(squads.streakAddress(owner));
-  const best = info ? squads.decodeStreak(info.data).best : 0;
-  if (best < NEEDED) throw new HttpError(409, 'streak_too_short');
+  // The program must name this team champion, with this wallet in its final week.
+  const team = await depositTeam(userId, week.id);
+  const address = teams.teamAddress(team.name);
+  const season = await chainSeason(first);
+  const roster = (await chainTeamWeek(address, first + 3))?.roster ?? [];
+  const champion =
+    season?.settled &&
+    season.champions.some((c: web3.PublicKey) => c.equals(address)) &&
+    roster.some((m: web3.PublicKey) => m.equals(owner));
+  if (!champion) throw new HttpError(409, 'not_champion');
 
   const payer = treasury();
   const mint = web3.Keypair.generate();
   const metadata = {
     mint: mint.publicKey,
-    name: 'SquadFit 4-week streak',
-    symbol: 'SFIT4',
+    name: 'SquadFit season champion',
+    symbol: 'SFCHAMP',
     uri: URI,
     additionalMetadata: [] as [string, string][],
   };
@@ -91,9 +105,9 @@ serve(async ({ userId }) => {
     [payer, mint],
   );
 
-  const { error } = await service.from('badges').insert({
+  const { error } = await service.from('season_badges').insert({
+    first_chain: first,
     user_id: userId,
-    wallet: owner.toBase58(),
     mint: mint.publicKey.toBase58(),
     tx_signature: signature,
   });

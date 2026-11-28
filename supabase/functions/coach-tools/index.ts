@@ -17,50 +17,42 @@ async function myStepsToday({ db, userId, body }: Ctx) {
   return { steps: data?.steps ?? 0, workouts: data?.workouts ?? 0 };
 }
 
-interface Member {
-  user_id: string;
-  display_name: string;
-  total: number;
-}
+/** The caller's team and standing this week. Named for the agent's tool. */
+async function teamStatus({ db, userId }: Ctx) {
+  const [current, upcoming, membership] = await Promise.all([
+    db.rpc('current_season_week'),
+    db.rpc('next_season_week'),
+    db.from('team_members').select('team_id, teams(name)').eq('user_id', userId).maybeSingle(),
+  ]);
+  if (current.error) throw current.error;
+  const week = current.data;
+  const next = upcoming.data?.id ? upcoming.data : null;
+  const base = {
+    week: week.week_no as number,
+    deposit_open_for_week: (next?.week_no ?? null) as number | null,
+  };
+  if (!membership.data) return { ...base, team: null, deposited_next: false, members: [] };
 
-async function squadStatus({ db, userId }: Ctx) {
-  const { data: squads, error } = await db.from('squads').select('*');
-  if (error) throw error;
+  const teamId = membership.data.team_id;
+  const [roster, finishes, paid] = await Promise.all([
+    db.rpc('team_roster', { p_team_id: teamId }),
+    db.from('daily_finishes').select('user_id, points').match({ season_id: week.id, team_id: teamId }),
+    db.from('team_deposits').select('season_id').match({ user_id: userId }),
+  ]);
+  const members = ((roster.data ?? []) as { user_id: string; display_name: string }[])
+    .map((m) => ({
+      name: m.display_name,
+      is_you: m.user_id === userId,
+      points: (finishes.data ?? [])
+        .filter((f) => f.user_id === m.user_id)
+        .reduce((sum, f) => sum + f.points, 0),
+    }))
+    .sort((a, b) => b.points - a.points);
   return {
-    squads: await Promise.all(
-      (squads ?? []).map(async (s) => {
-        const [progress, pledges, vouches] = await Promise.all([
-          db.rpc('weekly_progress', { p_squad_id: s.id }),
-          db.from('pledges').select('user_id').match({ squad_id: s.id, week: s.current_week }),
-          db
-            .from('vouches')
-            .select('voucher_id, member_id, amount')
-            .match({ squad_id: s.id, week: s.current_week }),
-        ]);
-        const members = (progress.data ?? []) as Member[];
-        const name = (id: string) =>
-          members.find((m) => m.user_id === id)?.display_name ?? 'someone';
-        const deadline = Date.parse(s.week_started_at) + s.week_length_seconds * 1000;
-        return {
-          squad: s.name as string,
-          goal_target: s.goal_target as number,
-          goal_type: s.goal_type as string,
-          seconds_left: Math.max(0, Math.round((deadline - Date.now()) / 1000)),
-          members: members.map((m) => ({
-            name: m.display_name,
-            is_you: m.user_id === userId,
-            done: Number(m.total),
-            short_by: Math.max(0, s.goal_target - Number(m.total)),
-            pledged_usdc: pledges.data?.some((p) => p.user_id === m.user_id)
-              ? Number(s.pledge_amount)
-              : 0,
-            vouched_by: (vouches.data ?? [])
-              .filter((v) => v.member_id === m.user_id)
-              .map((v) => ({ name: name(v.voucher_id), usdc: Number(v.amount) })),
-          })),
-        };
-      }),
-    ),
+    ...base,
+    team: (membership.data.teams as unknown as { name: string }).name,
+    deposited_next: !!next && !!paid.data?.some((d) => d.season_id === next.id),
+    members,
   };
 }
 
@@ -86,15 +78,16 @@ async function conversationToken() {
 }
 
 async function reminderAudio(ctx: Ctx) {
-  const { squads } = await squadStatus(ctx);
-  const squad = squads[0];
-  const me = squad?.members.find((m) => m.is_you);
-  let message = 'Time to move. Join a squad to put something on the line this week.';
-  if (squad && me) {
-    const backers = me.vouched_by.map((v) => `${v.name} has ${v.usdc} USDC on you.`).join(' ');
-    message = me.short_by
-      ? `${me.name}, you're ${me.short_by} ${squad.goal_type} short in ${squad.squad}. ${backers}`
-      : `Nice work ${me.name}, you've hit this week's goal in ${squad.squad}.`;
+  const status = await teamStatus(ctx);
+  const me = status.members.find((m) => m.is_you);
+  let message = 'Time to move. Join a team to get in the race.';
+  if (status.team && me) {
+    const leader = status.members[0];
+    message = status.deposit_open_for_week && !status.deposited_next
+      ? `Deposit for week ${status.deposit_open_for_week} to stay in the race.`
+      : leader.is_you
+        ? `${me.name}, you lead ${status.team} with ${me.points} points. Keep going.`
+        : `${me.name}, you have ${me.points} points. ${leader.name} leads ${status.team} with ${leader.points}.`;
   }
   return await speak(message);
 }
@@ -107,7 +100,7 @@ async function exerciseAudio({ db, body }: Ctx) {
   const { data: exercise } = await db
     .from('milestone_templates')
     .select('name, kind')
-    .match({ day_index: day, position: Number(body.position) })
+    .match({ plan: ((week.week_no - 1) % 4) + 1, day_index: day, position: Number(body.position) })
     .maybeSingle();
   if (!exercise) throw new HttpError(404, 'unknown_exercise');
   const cue = exercise.kind === 'hold' ? 'Hold it until the timer ends.' : 'Go when you are ready.';
@@ -131,7 +124,7 @@ async function speak(message: string) {
 
 const tools: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   get_my_steps_today: myStepsToday,
-  get_squad_status: squadStatus,
+  get_squad_status: teamStatus,
   get_next_workout: nextWorkout,
   conversation_token: conversationToken,
   reminder_audio: reminderAudio,

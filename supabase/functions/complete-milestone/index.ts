@@ -1,19 +1,19 @@
 /**
  * Records a finished daily milestone ON SOLANA. The database checks that all five
- * exercises passed; the oracle tells the program; the program assigns the position
- * and points; the database then mirrors what the program said.
+ * exercises passed their timing and Health Connect rules; the oracle tells the
+ * teams program; the program assigns the position, points and bonuses.
  */
+import { send, walletOf, web3 } from '../_shared/chain.ts';
+import { HttpError, admin, serve } from '../_shared/http.ts';
 import {
-  completionFrom,
-  connection,
+  chainTeamWeek,
+  depositTeam,
+  ensureTeam,
   ensureWeek,
   oracle,
-  program,
   readWeek,
-  send,
-  walletOf,
-} from '../_shared/chain.ts';
-import { HttpError, admin, serve } from '../_shared/http.ts';
+  teams,
+} from '../_shared/team-chain.ts';
 
 serve(async ({ userId }) => {
   const service = admin();
@@ -21,45 +21,77 @@ serve(async ({ userId }) => {
   if (ready.error) throw new HttpError(409, ready.error.message);
   const { week_id: weekId, day } = ready.data[0];
 
-  const player = await walletOf(userId);
-  const week = await ensureWeek(await readWeek(weekId));
-  const signer = oracle();
+  const week = await readWeek(weekId);
+  await ensureWeek(week);
+  const team = await depositTeam(userId, week.id);
+  const address: web3.PublicKey = await ensureTeam(team);
+  const member = await walletOf(userId);
 
-  let signature: string;
-  try {
-    signature = await send(
-      [program.completeMilestone({ oracle: signer.publicKey, week, player, day })],
-      [signer],
-    );
-  } catch (error) {
-    const text = String((error as Error).message);
-    if (text.includes('AlreadyCompleted')) {
-      // The chain has it but our copy does not (an earlier request died half way).
-      const [latest] = await connection.getSignaturesForAddress(
-        program.scoreAddress(week, player),
-        { limit: 1 },
+  const before = await chainTeamWeek(address, week.chain_number);
+  const index = before?.roster.findIndex((m: web3.PublicKey) => m.equals(member)) ?? -1;
+  if (!before || index < 0) throw new HttpError(409, 'no_deposit');
+
+  let signature: string | null = null;
+  if (!(before.done[index] & (1 << day))) {
+    // Last week's record, if the team raced it, for the comeback point.
+    const last =
+      week.week_no > 1 ? await chainTeamWeek(address, week.chain_number - 1) : null;
+    const signer = oracle();
+    try {
+      signature = await send(
+        [
+          teams.complete({
+            oracle: signer.publicKey,
+            week: week.chain_number,
+            team: address,
+            member,
+            day,
+            previous: last ? teams.teamWeekAddress(address, week.chain_number - 1) : null,
+          }),
+        ],
+        [signer],
       );
-      if (!latest) throw new HttpError(409, 'already_completed');
-      signature = latest.signature;
-    } else if (text.includes('WrongDay') || text.includes('WeekNotStarted')) {
-      throw new HttpError(409, 'chain_clock_behind');
-    } else {
+    } catch (error) {
+      const text = String((error as Error).message);
+      if (text.includes('TeamTooSmall')) throw new HttpError(409, 'team_too_small');
+      if (text.includes('NoDeposit')) throw new HttpError(409, 'no_deposit');
+      if (text.includes('WrongDay') || text.includes('WeekNotStarted')) {
+        throw new HttpError(409, 'chain_clock_behind');
+      }
       console.error(text);
       throw new HttpError(502, 'solana_failed');
     }
   }
 
-  const result = await completionFrom(signature, player);
-  if (!result) throw new HttpError(502, 'solana_result_missing');
+  // The program's answer: position points for the day, plus any bonus.
+  const after = (await chainTeamWeek(address, week.chain_number))!;
+  const placed = after.dayPoints[index][day];
+  const bonus = signature ? after.totals[index] - before.totals[index] - placed : 0;
 
-  const { data, error } = await service.rpc('record_chain_completion', {
-    p_user_id: userId,
-    p_week_id: weekId,
-    p_day: result.day,
-    p_rank: result.rank,
-    p_points: result.points,
-    p_tx: signature,
-  });
-  if (error) throw new HttpError(409, error.message);
-  return { completion: data };
+  for (let attempt = 0; ; attempt++) {
+    const { count } = await service
+      .from('daily_finishes')
+      .select('user_id', { count: 'exact', head: true })
+      .match({ season_id: week.id, team_id: team.id, day_index: day });
+    const rank = placed > 0 ? 6 - placed : Math.max(6, (count ?? 5) + 1);
+    const { data, error } = await service
+      .from('daily_finishes')
+      .insert({
+        season_id: week.id,
+        team_id: team.id,
+        day_index: day,
+        user_id: userId,
+        finish_rank: rank,
+        points: placed + bonus,
+        bonus,
+        tx_signature: signature,
+      })
+      .select()
+      .single();
+    if (!error) return { completion: data };
+    // Two teammates past fifth place can pick the same rank at once.
+    if (attempt >= 3 || error.message.includes('season_id_user_id')) {
+      throw new HttpError(409, 'already_completed');
+    }
+  }
 });
