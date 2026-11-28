@@ -1,11 +1,76 @@
-<img src="app/public/favicon.svg" width="64" alt="">
+<p align="center">
+  <img src="app/public/favicon.svg" width="96" alt="SquadFit logo">
+</p>
 
-# SquadFit
+<h1 align="center">SquadFit</h1>
 
-**Show up or pay up.** Five exercises a day. The first five finishers score, and the week's top
-scorer claims a prize from a Solana vault. Squads add weekly step goals, pledges and vouching.
+<p align="center"><b>Show up or pay up.</b><br>
+A daily fitness race and squad accountability app, with the prize held and paid by a Solana program.</p>
 
-Built for the Dev3pack Global Hackathon 2026. Runs on **Solana devnet** with test USDC.
+<p align="center">
+  <img src="docs/screenshots/landing.png" width="820" alt="SquadFit landing page">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/sign-in.png" width="200" alt="Sign in">
+  <img src="docs/screenshots/home.png" width="200" alt="Home">
+  <img src="docs/screenshots/squad.png" width="200" alt="Squad leaderboard">
+  <img src="docs/screenshots/body.png" width="200" alt="Body stats">
+</p>
+
+---
+
+## Contents
+
+- [The idea](#the-idea)
+- [Proof it runs](#proof-it-runs)
+- [How it works](#how-it-works)
+- [Sequence diagram](#sequence-diagram)
+- [How to use the app](#how-to-use-the-app)
+- [Architecture](#architecture)
+- [The Solana program](#the-solana-program)
+- [Sponsor technology](#sponsor-technology)
+- [Run it yourself](#run-it-yourself)
+
+## The idea
+
+Most people drop a fitness app within weeks, because nothing happens when they skip a day. Nobody
+is watching and nothing is at stake.
+
+SquadFit adds two kinds of pressure:
+
+**1. A race against everyone.** Every day all users get the *same* five exercises. The first five
+people in the whole app to finish them score 5, 4, 3, 2 and 1 points. On Saturday the top scorer of
+the week claims 20 test USDC from a vault on Solana.
+
+**2. A promise to your friends.** In a squad of up to eight, everyone commits to a weekly step or
+workout goal with a pledge. A friend can *vouch* for you by putting a stake behind you. Miss the
+goal and your pledge, plus half of their stake, goes to the people who did the work.
+
+### Why put it on a blockchain?
+
+A leaderboard in a normal database can be edited by whoever runs it. Here the **program** assigns the
+finish order and points, keeps the list of leaders, holds the prize and pays only the winner. Anyone
+can check each step on Solana Explorer.
+
+### Who it is for
+
+University students and friend groups who already share gym or running plans in a group chat:
+roommates chasing 50,000 steps, a first-year learning to train, a club captain keeping members active.
+
+### Features
+
+| Feature | What you get |
+| --- | --- |
+| Daily five | A new set of five exercises, Sunday to Friday |
+| Global ranks | Today, this week and all time, updating live |
+| Weekly prize | 20 test USDC, claimed by the winner's own wallet |
+| Squads | Invite by code, link or QR; weekly goal, pledges and vouching |
+| Step sync | Android Health Connect; manual workout log as fallback |
+| Voice coach | An ElevenLabs agent that knows your numbers |
+| Plan import | Paste a workout link, get a structured plan (Firecrawl) |
+| Body stats | BMI, healthy weight range, water, distance and calories |
+| Streaks | Grows when you hit your squad goal, resets when you miss |
 
 ## Proof it runs
 
@@ -18,15 +83,187 @@ Built for the Dev3pack Global Hackathon 2026. Runs on **Solana devnet** with tes
 | Week settled | [transaction](https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet) |
 | Prize claimed | [transaction](https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet) |
 
-## How the daily race works
+## How it works
 
-1. Sunday to Friday, everyone gets the same five exercises (Indian time).
-2. The first five people to finish score 5, 4, 3, 2 and 1 points.
-3. On Saturday anyone can settle the week.
-4. The top score claims 20 test USDC. A tie splits it.
+### The whole app at a glance
 
-A server key tells the program that a player finished. **Finish order, points, winners and payout are
-decided by the program**, which keeps the list of leaders as results arrive.
+```
+                           +------------------+
+                           |     Sign in      |
+                           | email code/demo  |
+                           +--------+---------+
+                                    |
+                           +--------v---------+
+                           |  Profile + wallet|
+                           +--------+---------+
+                                    |
+     +-----------+-----------+------+------+-----------+
+     |           |           |             |           |
++----v----+ +----v----+ +----v----+  +-----v----+ +----v----+
+|  HOME   | |  TODAY  | | SQUADS  |  |  RANKS   | | PROFILE |
+| steps   | | the     | | create  |  | today    | | wallet  |
+| squads  | | daily   | | join    |  | week     | | details |
+| body    | | five    | | pledge  |  | all time | |         |
++----+----+ +----+----+ +----+----+  +-----+----+ +---------+
+     |           |           |             |
++----v----+ +----v----+ +----v----+  +-----v----+
+|  Coach  | |Exercise | | Settle  |  | Results  |
+| + plans | | player  | |  week   |  | + claim  |
++---------+ +---------+ +---------+  +----------+
+```
+
+### The week
+
+```
+  SUN      MON       TUE       WED       THU       FRI      SAT
++------+ +-------+ +-------+ +-------+ +-------+ +-------+ +----------+
+|Cardio| |Calis- | | Jump  | |Cardio | |Calis- | | Mixed | |   REST   |
+|      | |thenics| | day   | |       | |thenics| |       | | settle & |
+| 5 ex | | 5 ex  | | 5 ex  | | 5 ex  | | 5 ex  | | 5 ex  | |  claim   |
++--+---+ +---+---+ +---+---+ +---+---+ +---+---+ +---+---+ +----+-----+
+   |         |         |         |         |         |          |
+   +---------+---------+----+----+---------+---------+          |
+                            |                                   |
+              points add up (max 30 a week) ------------------->+
+```
+
+### Finishing a daily milestone
+
+```
+  [1]        [2]        [3]        [4]        [5]
+  Run   ->   Jog   ->  Jacks ->   Squats ->  Plank
+   |          |          |           |          |
+   +----------+----------+-----+-----+----------+
+                               |
+                   one timer at a time, and the
+                   server checks the minimum time
+                               |
+                      +--------v---------+
+                      |  All 5 checked?  |--- no ---> keep going
+                      +--------+---------+
+                               | yes
+                      +--------v---------+
+                      |  Oracle tells    |
+                      |  the program     |
+                      +--------+---------+
+                               |
+                 +-------------v--------------+
+                 |  Program assigns position  |
+                 |  1st=5  2nd=4  3rd=3       |
+                 |  4th=2  5th=1  6th+=0      |
+                 +----------------------------+
+```
+
+### Where the prize money goes
+
+```
+   Week opens                 Saturday                 Winner taps Claim
+        |                        |                             |
+  +-----v------+          +------v-------+            +--------v--------+
+  | 20 test    |          | settle_week  |            |  claim_prize    |
+  | USDC moves |          | freezes the  |            | signed by the   |
+  | into vault |          | winner list  |            | winner's wallet |
+  +-----+------+          +------+-------+            +--------+--------+
+        |                        |                             |
+   +----v------------------------v---+                         |
+   |        PRIZE VAULT (PDA)        |------ 20 USDC --------->+
+   |  only the program can spend it  |    (tie: split equally,
+   +---------------------------------+     nobody scored: refund)
+```
+
+### A squad week
+
+```
+        Goal: 50,000 steps         Pledge: 2 USDC each
+
+   Priya 52,000  HIT        Ravi 42,000  MISS
+   Arjun 61,000  HIT          ^
+   Meera 54,000  HIT          |  Priya vouched 1 USDC on Ravi
+                              |
+              Ravi's pledge 2.0  +  half of Priya's vouch 0.5
+                              |
+                        POOL = 2.5 USDC
+                        /             \
+              80% to those          20% to people who
+              who hit goal          vouched for them
+```
+
+## Sequence diagram
+
+```mermaid
+sequenceDiagram
+    actor P as Player
+    participant A as App
+    participant S as Supabase
+    participant C as Solana program
+    participant W as Wallet
+
+    P->>A: Connect wallet
+    A->>W: Sign link message
+    W-->>A: Signature
+    A->>S: Verify and save wallet
+
+    loop Five exercises
+        P->>A: Start and finish
+        A->>S: Check timing
+    end
+
+    P->>A: Finish milestone
+    A->>S: complete-milestone
+    S->>C: complete_milestone (oracle signs)
+    C-->>S: Position and points
+    S-->>A: Leaderboard updates
+
+    Note over P,C: Rest day
+    P->>A: Settle the week
+    A->>S: settle
+    S->>C: settle_week
+    P->>A: Claim prize
+    A->>W: Sign claim
+    W-->>A: Signed transaction
+    A->>C: claim_prize
+    C-->>W: 20 test USDC
+```
+
+## How to use the app
+
+### 1. Sign in
+Enter your email and the 6-digit code. On a demo setup, tap one of the demo accounts instead.
+
+### 2. Connect your wallet
+1. Install Phantom or Solflare and switch it to **devnet** (in Phantom: Settings, Developer Settings,
+   Testnet Mode).
+2. Open **Profile → Wallet** and tap **Connect wallet**.
+3. Approve the signature. It is free and moves nothing; the server pays transaction fees.
+
+### 3. Do the daily five
+1. Open **Today**.
+2. Tap an exercise.
+3. **Timed hold or run:** tap **Start timer**, keep the app open, then tap **Done**.
+4. **Reps:** tap **Start**, tap **Count one rep** until the target, then **Done**.
+5. After all five, tap **Finish milestone**. Your position is written to Solana.
+
+### 4. Check the ranks
+**Ranks** has **Today**, **This week** and **All time**. Tap the arrow beside a name to open that
+transaction on Solana Explorer.
+
+### 5. Settle and claim
+On the rest day open **Weekly results**, tap **Settle the week**, and if you won, **Claim**.
+
+### 6. Squads
+1. **Squads → Create a squad**: name, goal type, target, pledge, week length.
+2. Invite friends from the **Invite** tab (QR, code or link).
+3. In the **Week** tab, tap **Pledge**.
+4. In the **Board** tab, pick an amount and **Vouch** for a friend.
+5. After the deadline, tap **Settle week**.
+
+### 7. Coach and plans
+Tap **Talk to coach** on Home. To import a plan, choose **Import a plan from a link** and paste the
+address of a workout page.
+
+### Trying it in a few minutes (demo week)
+On **Today**, tap **Start demo week**. Each day lasts 3 minutes and targets are much shorter, so the
+rest day arrives after 18 minutes. Runs are timed in the app and not verified in this mode.
 
 ## Architecture
 
@@ -34,10 +271,12 @@ decided by the program**, which keeps the list of leaders as results arrive.
 flowchart LR
   U([Player]) --> APP[Expo app: web and Android]
   APP -- signs --> W[Phantom / Solflare]
+  APP --> HC[Health Connect]
 
   subgraph SB[Supabase]
     DB[(Postgres + RLS)]
     FN[Edge functions]
+    RT[Realtime]
   end
 
   subgraph SOL[Solana devnet]
@@ -47,26 +286,28 @@ flowchart LR
 
   APP --> DB
   APP --> FN
-  FN -- oracle: complete_milestone --> P
-  FN -- start_week / settle_week --> P
+  RT --> APP
+  FN --> P
   APP -- claim_prize --> P
   P --> V
   FN --> EL[ElevenLabs]
   FN --> FC[Firecrawl]
-  APP --> HC[Health Connect]
 ```
 
-## Sponsor technology
+### What is trusted and what is not
 
-| | Used for | Code |
-| --- | --- | --- |
-| Solana | Daily race, prize vault, claims (Anchor) | [`program/`](program/programs/squadfit/src/lib.rs), [`_shared/chain.ts`](supabase/functions/_shared/chain.ts) |
-| Supabase | Auth, Postgres with row level security, edge functions, realtime | [`supabase/`](supabase/migrations) |
-| ElevenLabs | Voice coach agent and spoken reminders | [`coach-tools`](supabase/functions/coach-tools/index.ts) |
-| Firecrawl | Import a workout plan from any link | [`import-plan`](supabase/functions/import-plan/index.ts) |
-| Expo | Android development build and web | [`app/`](app/app) |
+```
+  TRUSTED (server oracle)          DECIDED BY THE PROGRAM
+  ------------------------         ----------------------
+  "this player finished"           finish order
+                                   points
+                                   weekly leaders
+                                   prize custody and payout
+```
 
-## Program
+## The Solana program
+
+Written with Anchor in [`program/`](program/programs/squadfit/src/lib.rs).
 
 | Instruction | Who | What |
 | --- | --- | --- |
@@ -76,14 +317,27 @@ flowchart LR
 | `claim_prize` | Winner | Moves their share from the vault |
 | `reclaim_prize` | Week admin | Refund if nobody scored |
 
-## Squads
+| Account | Holds |
+| --- | --- |
+| `SeasonWeek` | Admin, oracle, mint, timing, prize, leaders, claim flags |
+| `DayMilestone` | Finish counter and the first five wallets |
+| `PlayerWeekScore` | Points per day and the total |
+| Prize vault | Test USDC owned by the week's program address |
 
-A squad sets a weekly step or workout goal. Members pledge and may vouch for each other. A missed
-goal sends the pledge, and half of each vouch on that member, to a pool: 80% to those who hit the
-goal, 20% to their vouchers. No self-vouching or reciprocal vouching. Rules and rounding:
-[`settlement.ts`](supabase/functions/_shared/settlement.ts).
+Tests cover 5-4-3-2-1 order and sixth getting nothing, double completion, tie splitting, settling
+too early, and refunds.
 
-## Run it
+## Sponsor technology
+
+| | Used for | Code |
+| --- | --- | --- |
+| <img src="app/public/brands/solana.png" width="20"> Solana | Daily race, prize vault, claims | [`program/`](program/programs/squadfit/src/lib.rs), [`chain.ts`](supabase/functions/_shared/chain.ts) |
+| <img src="app/public/brands/supabase.png" width="20"> Supabase | Auth, Postgres with row level security, edge functions, realtime | [`supabase/`](supabase/migrations) |
+| <img src="app/public/brands/elevenlabs.png" width="20"> ElevenLabs | Voice coach agent and spoken reminders | [`coach-tools`](supabase/functions/coach-tools/index.ts) |
+| <img src="app/public/brands/firecrawl.png" width="20"> Firecrawl | Import a workout plan from any link | [`import-plan`](supabase/functions/import-plan/index.ts) |
+| <img src="app/public/brands/expo.png" width="20"> Expo | Android development build and web | [`app/`](app/app) |
+
+## Run it yourself
 
 Needs Node 22+, a Supabase project, and for Android JDK 17 with the Android SDK.
 
@@ -115,7 +369,7 @@ a throwaway project.
 On Windows: a space in your user folder breaks the C++ link step (point `ANDROID_HOME` at a
 space-free junction), and paths over 260 characters need ninja 1.12+ via `NINJA_PATH`.
 
-## Tests
+### Tests
 
 ```sh
 cd supabase && npm install && npm test        # rules, SQL and row level security
@@ -124,7 +378,7 @@ bash program/build.sh test                    # Anchor program, in Linux or WSL
 node scripts/chain-demo.mjs                   # a whole prize week on devnet
 ```
 
-## Layout
+### Layout
 
 | Path | Contents |
 | --- | --- |
@@ -133,12 +387,14 @@ node scripts/chain-demo.mjs                   # a whole prize week on devnet
 | `program/` | Anchor program and its tests |
 | `scripts/` | Devnet setup and demo |
 | `landing/`, `web/` | Landing pages and the local server |
+| `docs/` | Notes, credits and screenshots |
 
 ## Status
 
 - Devnet only. No real money.
 - The daily race and prize are on-chain. Squad pledges are recorded off-chain.
 - Runs are checked through Health Connect, planks by a timer, reps are self-reported.
+- Voice features need an ElevenLabs account with active access.
 - Demo weeks shorten every target so a week fits on stage.
 
 ## Timeline
