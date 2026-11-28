@@ -297,6 +297,8 @@ SquadFit is one [Expo](https://expo.dev) (SDK 58, React Native 0.88) codebase fo
 | `expo-camera` | Camera permission and QR scanning |
 | `expo-notifications` | Coach check-in and the Saturday deposit reminder |
 | `expo-audio`, `expo-file-system` | Playing the coach's speech |
+| `expo-speech` | The device voice when ElevenLabs sends no audio |
+| `expo-sharing` | Sharing the result card |
 | `expo-background-task` | Background step sync |
 | Web export | The same app at `/app` on Vercel |
 | Config plugin | [`with-ninja-path.js`](app/plugins/with-ninja-path.js), a Windows long-path build fix |
@@ -503,8 +505,8 @@ bash program/build.sh test               # LiteSVM program tests
 | Four-week season and champion badge | Pass program tests; not run on devnet |
 | Camera rep counting | Works in the browser; not yet tuned on real reps or tried on a phone |
 | Voice | ElevenLabs speech is refused for our account; the device's voice stands in |
-| Android release build | Not rebuilt since the team challenge |
-| Sharing results | Text only, no image yet |
+| Android release APK | Built and signed for the current app; not yet tried on a phone |
+| Sharing results as an image | Works on the web; not yet tried on a phone |
 
 ## Sponsor feedback
 
