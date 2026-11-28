@@ -53,12 +53,13 @@ and a Solana program pays the winners.</p>
 6. [Built with Expo](#built-with-expo)
 7. [Counting reps with the camera](#counting-reps-with-the-camera)
 8. [The voice coach (ElevenLabs)](#the-voice-coach-elevenlabs)
-9. [Architecture](#architecture)
-10. [The Solana program](#the-solana-program)
-11. [Proof on devnet](#proof-on-devnet)
-12. [Solana dApp Store](#solana-dapp-store)
-13. [Run it yourself](#run-it-yourself)
-14. [What works and what does not](#what-works-and-what-does-not)
+9. [Supabase and the SQL](#supabase-and-the-sql)
+10. [Architecture](#architecture)
+11. [The Solana program](#the-solana-program)
+12. [Proof on devnet](#proof-on-devnet)
+13. [Solana dApp Store](#solana-dapp-store)
+14. [Run it yourself](#run-it-yourself)
+15. [What works and what does not](#what-works-and-what-does-not)
 
 ## The idea
 
@@ -341,6 +342,130 @@ themselves, so nobody can use them to speak arbitrary text.
 **Current state:** conversation tokens are issued, but ElevenLabs is refusing text-to-speech for our
 free account. Until that lifts, the same sentences are read aloud by the device's own voice, so
 the spoken features still work on the web.
+
+## Supabase and the SQL
+
+Supabase holds everything that is not money: accounts, the exercise schedule, teams, the rules of
+the week, and a mirror of what the program decided.
+
+### Migrations
+
+| File | What it does |
+| --- | --- |
+| [`20261127000001_schema.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261127000001_schema.sql) | Profiles and daily activity |
+| [`20261127000002_rls_and_rpc.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261127000002_rls_and_rpc.sql) | Row level security and the first functions |
+| [`20261128000001_milestones.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000001_milestones.sql) | The daily five: schedule, timers and checks |
+| [`20261128000002_onchain.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000002_onchain.sql) | Mirroring on-chain results |
+| [`20261128000003_demo_week_expires.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000003_demo_week_expires.sql) | Short weeks expire |
+| [`20261128000004_squads_onchain.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000004_squads_onchain.sql) | Earlier squad version (not used now) |
+| [`20261128000005_badges.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000005_badges.sql) | Earlier badge table (not used now) |
+| [`20261128000006_teams.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql) | **Teams, the weekly cycle, seasons and security** |
+| [`20261128000007_camera_reps.sql`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000007_camera_reps.sql) | **Camera proof for reps** |
+
+### Tables
+
+| Table | Holds |
+| --- | --- |
+| [`teams`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L71-L78) | Name (unique, ignoring case) and invite code |
+| [`team_members`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L81-L86) | One team per user, at most eight per team |
+| [`team_deposits`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L88-L94) | Who paid for each week, with the transaction |
+| [`daily_finishes`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L96-L109) | Place, points and bonus for each finish |
+| [`team_results`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L112-L122) | What each member may claim after settlement |
+| [`season_champions`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L125-L132) | Winners of each four-week season |
+| [`prize_claims`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L134-L141) | Claims, readable only by their owner |
+
+### SQL functions
+
+| Function | Job |
+| --- | --- |
+| [`current_season_week()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L196-L206) | The week on screen; opens the next one on the rest day |
+| [`next_season_week()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L247-L250) | The week still taking deposits |
+| [`create_team()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L288-L299), [`join_team()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L304-L310), [`leave_team()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L321-L325) | Membership rules |
+| [`start_exercise()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L387-L390), [`finish_exercise()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L410-L413) | Timers and Health Connect checks |
+| [`ready_to_complete()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L361-L365) | Refuses a finish before the oracle is asked to sign |
+| [`all_time_teams()`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L346-L356) | The all-time scoreboard |
+
+### Some of the queries
+
+**Nobody joins or leaves while their team is racing** ([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L278-L285))
+
+```sql
+create function team_locked(p_team_id uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from team_deposits d join season_weeks w on w.id = d.season_id
+    where d.team_id = p_team_id
+      and clock_timestamp() >= w.starts_at
+      and clock_timestamp() < w.starts_at + make_interval(secs => 6 * w.day_seconds)
+  );
+```
+
+**The all-time scoreboard** ([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L346-L356))
+
+```sql
+create function all_time_teams()
+returns table (team_id uuid, name text, points bigint, wins bigint, titles bigint)
+language sql stable security definer set search_path = public as $$
+  select t.id, t.name,
+    coalesce((select sum(f.points) from daily_finishes f where f.team_id = t.id), 0),
+    (select count(*) from team_results r where r.team_id = t.id and r.is_top),
+    (select count(*) from season_champions c where c.team_id = t.id)
+  from teams t
+  where auth.uid() is not null
+  order by 5 desc, 4 desc, 3 desc, 2;
+$$;
+```
+
+**Reps the camera can count must be counted by it** ([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000007_camera_reps.sql#L17-L28))
+
+```sql
+create function require_camera() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.completed_at is not null and coalesce(new.proof ->> 'source', '') <> 'camera' and exists (
+    select 1 from milestone_templates t join season_weeks w on w.id = new.week_id
+    where t.plan = (w.week_no - 1) % 4 + 1 and t.day_index = new.day_index
+      and t.position = new.position and t.camera and w.kind = 'team'
+  ) then
+    raise exception 'camera_required';
+  end if;
+  return new;
+end $$;
+```
+
+**Row level security: everyone signed in can read the race, only the server writes**
+([source](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/migrations/20261128000006_teams.sql#L175-L190))
+
+```sql
+alter table teams enable row level security;
+alter table team_members enable row level security;
+alter table team_deposits enable row level security;
+alter table daily_finishes enable row level security;
+alter table team_results enable row level security;
+alter table season_champions enable row level security;
+alter table prize_claims enable row level security;
+alter table season_badges enable row level security;
+create policy everyone_reads on teams for select to authenticated using (true);
+create policy everyone_reads on team_members for select to authenticated using (true);
+create policy everyone_reads on team_deposits for select to authenticated using (true);
+create policy everyone_reads on daily_finishes for select to authenticated using (true);
+create policy everyone_reads on team_results for select to authenticated using (true);
+create policy everyone_reads on season_champions for select to authenticated using (true);
+create policy own_claims on prize_claims for select to authenticated using (user_id = auth.uid());
+create policy own_badges on season_badges for select to authenticated using (user_id = auth.uid());
+```
+
+### Edge functions and realtime
+
+| Piece | Job |
+| --- | --- |
+| [`team`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/team/index.ts) | Deposits, settlement and claims |
+| [`complete-milestone`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/complete-milestone/index.ts) | The Solana oracle: records a finish on-chain |
+| [`wallet`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/wallet/index.ts) | Links a wallet after it signs a message |
+| [`coach-tools`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/coach-tools/index.ts) | ElevenLabs token and speech |
+| [`import-plan`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/import-plan/index.ts) | Firecrawl plan import |
+| [Realtime](https://github.com/SamuelDharshi/SquadFit/blob/main/app/src/lib/team.ts) | `useSeasonRealtime` refreshes screens when anyone deposits or finishes |
+| [Tests](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/tests/teams.test.ts) | The rules run against the real migrations in an in-process Postgres |
 
 ## Architecture
 
