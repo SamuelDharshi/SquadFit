@@ -118,7 +118,11 @@ async function speak(message: string) {
       body: JSON.stringify({ text: message, model_id: 'eleven_flash_v2_5' }),
     },
   );
-  if (!res.ok) throw new HttpError(502, 'elevenlabs_failed');
+  // No audio from ElevenLabs: send the words, and the device reads them out.
+  if (!res.ok) {
+    console.error('elevenlabs', res.status);
+    return { text: message, audio_base64: null };
+  }
   return { text: message, audio_base64: encodeBase64(new Uint8Array(await res.arrayBuffer())) };
 }
 

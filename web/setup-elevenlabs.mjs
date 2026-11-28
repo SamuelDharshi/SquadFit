@@ -48,8 +48,9 @@ const PROMPT = `# Personality
 You are SquadFit's coach: upbeat, direct and brief.
 
 # Environment
-You talk by voice to someone in a small fitness squad. They pledge play money on a weekly
-step or workout goal, and friends can vouch for them.
+You talk by voice to someone in a SquadFit team of 5 to 8. Each member deposits test USDC for the
+week. Every day there are five exercises and the first five in the team to finish score points.
+The team's top scorer wins the pot plus a bonus, and the best team wins a prize for every member.
 
 # Tone
 - One or two short sentences at a time.
@@ -57,7 +58,7 @@ step or workout goal, and friends can vouch for them.
 
 # Goal
 1. Tell the user where they stand, using the tools for every number. Never guess a number.
-2. Mention who has vouched for them when they are behind.
+2. Remind them to deposit if the next week is open and they have not.
 3. When guiding a workout, read one set at a time and wait for them.
 
 # Rules
@@ -77,7 +78,7 @@ const agent = {
           tool('get_my_steps_today', "The user's steps and workouts today."),
           tool(
             'get_squad_status',
-            "Each squad member's progress, pledge, who vouched for them and the time left.",
+            "The user's team: week number, each member's points, and whether next week's deposit is open.",
           ),
           tool('get_next_workout', 'The workout or recipe plan the user imported most recently.'),
         ],

@@ -20,7 +20,7 @@ export async function logCoachSession(userId: string, summary: string) {
 }
 
 export const exerciseAudio = (position: number) =>
-  coachTool<{ text: string; audio_base64: string }>('exercise_audio', { position });
+  coachTool<{ text: string; audio_base64: string | null }>('exercise_audio', { position });
 
 export const reminderAudio = () =>
-  coachTool<{ text: string; audio_base64: string }>('reminder_audio');
+  coachTool<{ text: string; audio_base64: string | null }>('reminder_audio');
