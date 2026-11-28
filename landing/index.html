@@ -35,6 +35,18 @@
   .prize { display:flex; align-items:center; gap:14px; margin-top:26px; font-size:18px; }
   .prize img { width:40px; height:40px; }
 
+  .phones { display:grid; grid-template-columns:repeat(3,minmax(0,270px)); justify-content:center; gap:28px; }
+  .phone { text-align:center; }
+  .phone img { width:100%; height:auto; border:7px solid #1d1d21; border-radius:34px; box-shadow:0 18px 40px rgba(0,0,0,.55); }
+  .phone figcaption { margin-top:14px; font:700 18px var(--title); }
+  .phone:nth-child(2) { transform:translateY(-22px); }
+  @media (max-width:820px) {
+    /* One phone at a time, swiped sideways. */
+    .phones { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:12px; justify-content:flex-start; }
+    .phone { flex:0 0 72%; max-width:270px; scroll-snap-align:center; }
+    .phone:nth-child(2) { transform:none; }
+  }
+
   .faq { max-width:760px; }
   .faq details { border-bottom:1px solid var(--line); }
   .faq summary { font:700 19px/1.35 var(--title); padding:18px 34px 18px 0; cursor:pointer; position:relative; list-style:none; }
@@ -90,6 +102,17 @@
         <h3>Take the week</h3>
         <p>Top scorer takes the pot plus 20. The best team wins 50 each.</p>
       </article>
+    </div>
+  </section>
+
+  <section id="app" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="head">Inside the <span class="red">app</span></h2>
+      <div class="phones">
+        <figure class="phone"><img src="/img/app-team.png" alt="Team screen showing the pot and what the winner gets" loading="lazy" width="780" height="1688"><figcaption>Your team and its pot</figcaption></figure>
+        <figure class="phone"><img src="/img/app-ranks.png" alt="Scoreboard ranking teams by average points" loading="lazy" width="780" height="1688"><figcaption>Every team, ranked</figcaption></figure>
+        <figure class="phone"><img src="/img/app-results.png" alt="Results screen showing the winners" loading="lazy" width="780" height="1688"><figcaption>Winners and prizes</figcaption></figure>
+      </div>
     </div>
   </section>
 
