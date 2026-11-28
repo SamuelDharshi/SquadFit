@@ -3,13 +3,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 
 import { Button, Field, Screen, Txt } from '@/components/ui';
-import { chain } from '@/lib/chain';
 import { errorText } from '@/lib/format';
+import { joinTeam } from '@/lib/team';
 
-/** Accepts a bare code or a squadfit://squad/join?code=… link. */
-const parseCode = (value: string) => value.match(/[?&]code=([a-z0-9]+)/i)?.[1] ?? value.trim();
+/** Accepts a code, a team name or a squadfit://team/join?code=… link. */
+const parse = (value: string) => value.match(/[?&]code=([a-z0-9]+)/i)?.[1] ?? value.trim();
 
-export default function JoinSquad() {
+export default function JoinTeam() {
   const params = useLocalSearchParams<{ code?: string }>();
   const [code, setCode] = useState(params.code ?? '');
   const [scanning, setScanning] = useState(false);
@@ -22,8 +22,8 @@ export default function JoinSquad() {
     setBusy(true);
     setError(undefined);
     try {
-      const squad = await chain.joinSquad(parseCode(value));
-      router.replace(`/squad/${squad.id}`);
+      await joinTeam(parse(value));
+      router.replace('/team');
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
@@ -33,7 +33,7 @@ export default function JoinSquad() {
   async function scan() {
     const { granted } = await requestPermission();
     if (!granted) {
-      setError('Camera access is needed to scan. You can type the code instead.');
+      setError('Allow the camera, or type the code.');
       return;
     }
     scanned.current = false;
@@ -42,29 +42,19 @@ export default function JoinSquad() {
 
   return (
     <Screen>
-      <Field
-        label="Invite code or link"
-        value={code}
-        onChangeText={setCode}
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
+      <Field label="Team name or code" value={code} onChangeText={setCode} autoCapitalize="none" />
       <Button title="Join" onPress={() => join(code)} busy={busy} disabled={!code.trim()} />
       {scanning ? (
-        <>
-          <CameraView
-            style={{ height: 320, borderRadius: 20, overflow: 'hidden' }}
-            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-            onBarcodeScanned={({ data }) => {
-              if (scanned.current) return;
-              scanned.current = true;
-              setScanning(false);
-              setCode(parseCode(data));
-              join(data);
-            }}
-          />
-          <Button title="Stop scanning" secondary onPress={() => setScanning(false)} />
-        </>
+        <CameraView
+          style={{ height: 320, borderRadius: 16, overflow: 'hidden' }}
+          barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+          onBarcodeScanned={({ data }) => {
+            if (scanned.current) return;
+            scanned.current = true;
+            setScanning(false);
+            join(data);
+          }}
+        />
       ) : (
         <Button title="Scan QR code" secondary onPress={scan} />
       )}

@@ -10,7 +10,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Home', icon: 'home' },
   { name: 'today', title: 'Today', icon: 'flame' },
-  { name: 'squads', title: 'Squads', icon: 'people' },
+  { name: 'team', title: 'Team', icon: 'people' },
   { name: 'ranks', title: 'Ranks', icon: 'trophy' },
   { name: 'profile', title: 'Profile', icon: 'person' },
 ];

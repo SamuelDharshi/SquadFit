@@ -9,24 +9,23 @@ import {
   Button,
   Card,
   Choice,
-  ProgressBar,
   Ring,
   Screen,
   Stat,
   Txt,
   styles,
 } from '@/components/ui';
-import { chain } from '@/lib/chain';
-import { mySquads, useLoad } from '@/lib/data';
-import { errorText, localDate, timeLeft } from '@/lib/format';
+import { useLoad } from '@/lib/data';
+import { errorText, localDate } from '@/lib/format';
 import { logWorkout, requestHealthAccess, healthStatus, syncActivity } from '@/lib/health';
 import { useSession } from '@/lib/session';
+import { loadTeam } from '@/lib/team';
 import { supabase } from '@/lib/supabase';
 import { photos, useColors } from '@/theme';
 
 const DEFAULT_DAILY_STEPS = 8000;
 
-type HomeTab = 'today' | 'squads' | 'body';
+type HomeTab = 'today' | 'body';
 
 export default function Home() {
   const c = useColors();
@@ -37,24 +36,17 @@ export default function Home() {
   const [notice, setNotice] = useState<string>();
 
   const load = useCallback(async () => {
-    const [today, squads, streak, health] = await Promise.all([
+    const [today, view, health] = await Promise.all([
       supabase
         .from('daily_activity')
         .select('steps, workouts')
         .match({ user_id: userId, date: localDate() })
         .maybeSingle(),
-      mySquads(),
-      chain.getStreak(userId),
+      loadTeam(userId),
       healthStatus(),
     ]);
     if (today.error) throw new Error(today.error.message);
-    const weeks = await Promise.all(
-      squads.map(async (squad) => {
-        const progress = await chain.reportProgress(squad.id);
-        return { squad, done: progress.find((m) => m.user_id === userId)?.total ?? 0 };
-      }),
-    );
-    return { today: today.data, weeks, streak, health };
+    return { today: today.data, view, health };
   }, [userId]);
   const { data, error, reload } = useLoad(load);
 
@@ -78,8 +70,8 @@ export default function Home() {
     return result.saved ? 'Synced.' : 'Health Connect has no activity to sync.';
   };
 
-  const stepSquad = data?.weeks.find((w) => w.squad.goal_type === 'steps');
-  const dailyTarget = stepSquad ? Math.ceil(stepSquad.squad.goal_target / 7) : DEFAULT_DAILY_STEPS;
+  const dailyTarget = DEFAULT_DAILY_STEPS;
+  const me = data?.view.members.find((m) => m.user_id === userId);
 
   return (
     <Screen
@@ -108,7 +100,6 @@ export default function Home() {
         onChange={setTab}
         options={[
           { label: 'Today', value: 'today' },
-          { label: 'Squads', value: 'squads' },
           { label: 'Body', value: 'body' },
         ]}
       />
@@ -123,12 +114,7 @@ export default function Home() {
             />
           </Card>
           <View style={styles.row}>
-            <Stat
-              tone="primary"
-              icon="flame"
-              value={String(data?.streak.current_streak ?? 0)}
-              label="Streak"
-            />
+            <Stat tone="primary" icon="flame" value={String(me?.points ?? 0)} label="Points" />
             <Stat
               tone="accent"
               icon="barbell"
@@ -137,9 +123,9 @@ export default function Home() {
             />
             <Stat
               tone="ink"
-              icon="trophy"
-              value={String(data?.streak.best_streak ?? 0)}
-              label="Best"
+              icon="people"
+              value={String(data?.view.members.length ?? 0)}
+              label={data?.view.team?.name ?? 'No team'}
             />
           </View>
           <Button title="Talk to coach" icon="mic" dark onPress={() => router.push('/coach')} />
@@ -178,38 +164,6 @@ export default function Home() {
             </Txt>
           )}
           {notice && <Txt variant="muted">{notice}</Txt>}
-        </>
-      )}
-
-      {tab === 'squads' && (
-        <>
-          {data?.weeks.map(({ squad, done }) => (
-            <Card key={squad.id}>
-              <View style={styles.between}>
-                <Txt variant="heading">{squad.name}</Txt>
-                <Txt variant="muted">
-                  {timeLeft(
-                    Date.parse(squad.week_started_at) +
-                      squad.week_length_seconds * 1000 -
-                      Date.now(),
-                  )}
-                </Txt>
-              </View>
-              <ProgressBar value={done} max={squad.goal_target} />
-              <Txt variant="muted">
-                {done.toLocaleString()} / {squad.goal_target.toLocaleString()} {squad.goal_type}
-              </Txt>
-              <Button
-                title="Open squad"
-                icon="arrow-forward"
-                secondary
-                onPress={() => router.push(`/squad/${squad.id}`)}
-              />
-            </Card>
-          ))}
-          {data && !data.weeks.length && (
-            <Button title="Find my squad" onPress={() => router.push('/squads')} />
-          )}
         </>
       )}
 

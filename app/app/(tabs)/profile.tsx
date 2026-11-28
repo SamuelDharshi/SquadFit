@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Image, Linking, View } from 'react-native';
 
-import { BadgeCard } from '@/components/BadgeCard';
 import { ProfileForm } from '@/components/ProfileForm';
 import { Button, Card, Choice, Screen, Txt, styles } from '@/components/ui';
-import { chain } from '@/lib/chain';
 import { errorText } from '@/lib/format';
-import { explorerAddress, unlinkWallet } from '@/lib/onchain';
+import { explorerAddress, linkWallet, unlinkWallet } from '@/lib/onchain';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -68,14 +66,13 @@ export default function ProfileScreen() {
                 title="Connect wallet"
                 icon="wallet"
                 busy={busy}
-                onPress={() => run(() => chain.connect())}
+                onPress={() => run(() => linkWallet(profile!.id))}
               />
             </>
           )}
           {error && <Txt variant="error">{error}</Txt>}
         </Card>
       )}
-      {tab === 'wallet' && profile?.wallet_address && <BadgeCard userId={profile.id} />}
       {tab === 'details' && <ProfileForm submitLabel="Save profile" />}
       <Button title="Sign out" secondary onPress={() => supabase.auth.signOut()} />
     </Screen>
