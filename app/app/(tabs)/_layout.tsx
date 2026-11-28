@@ -21,12 +21,17 @@ export default function TabLayout() {
       screenOptions={{
         headerShadowVisible: false,
         headerStyle: { backgroundColor: c.background },
-        headerTitleStyle: { fontFamily: font.heavy, fontSize: 22 },
+        headerTintColor: c.text,
+        headerTitleStyle: { fontFamily: font.heavy, fontSize: 24 },
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
         // The default height clips the labels in browsers.
-        tabBarStyle: Platform.OS === 'web' ? { height: 64, paddingBottom: 8 } : undefined,
+        tabBarStyle: {
+          backgroundColor: c.card,
+          borderTopColor: c.border,
+          ...(Platform.OS === 'web' ? { height: 64, paddingBottom: 8 } : null),
+        },
       }}>
       {TABS.map((tab) => (
         <Tabs.Screen

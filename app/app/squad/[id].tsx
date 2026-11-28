@@ -3,12 +3,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { Avatar, Button, Card, Choice, ProgressBar, Screen, Txt, styles } from '@/components/ui';
+import {
+  Avatar,
+  Button,
+  Card,
+  Choice,
+  PhotoHero,
+  ProgressBar,
+  Screen,
+  Txt,
+  styles,
+} from '@/components/ui';
 import { chain } from '@/lib/chain';
 import { inviteLink, squadDetail, useLoad, useSquadRealtime, type SquadDetail } from '@/lib/data';
 import { errorText, timeLeft, usdc } from '@/lib/format';
 import { useSession } from '@/lib/session';
-import { useColors } from '@/theme';
+import { photos, useColors } from '@/theme';
 
 const VOUCH_AMOUNTS = [0.5, 1, 2];
 
@@ -89,7 +99,7 @@ export default function SquadScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: squad.name }} />
-      <Card tone="ink">
+      <PhotoHero image={photos.track} height={200} inset>
         <View style={styles.between}>
           <Txt variant="label" color={c.onInkMuted}>
             WEEK {squad.current_week}
@@ -119,7 +129,7 @@ export default function SquadScreen() {
           busy={busy === 'settle'}
           onPress={() => run('settle', () => chain.settleWeek(squad.id, squad.current_week))}
         />
-      </Card>
+      </PhotoHero>
       {actionError && <Txt variant="error">{actionError}</Txt>}
 
       <Txt variant="heading">Leaderboard</Txt>

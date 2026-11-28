@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { PlanView, type StoredPlan } from '@/components/PlanView';
-import { Button, Card, Screen, Txt } from '@/components/ui';
+import { Button, Card, PhotoHero, Screen, Txt } from '@/components/ui';
 import { coachClientTools, conversationToken, logCoachSession, playReminder, scheduleDailyReminder } from '@/lib/coach';
 import { useLoad } from '@/lib/data';
 import { errorText } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { useConversation } from '@/lib/voice';
+import { photos } from '@/theme';
 
 export default function Coach() {
   const userId = useSession().session!.user.id;
@@ -84,6 +85,10 @@ export default function Coach() {
 
   return (
     <Screen>
+      <PhotoHero image={photos.kickboxer} height={230} inset>
+        <Txt variant="title">No excuses</Txt>
+        <Txt variant="muted">Your coach knows your numbers.</Txt>
+      </PhotoHero>
       <Card>
         <Txt variant="heading">Voice coach</Txt>
         <Txt variant="muted">

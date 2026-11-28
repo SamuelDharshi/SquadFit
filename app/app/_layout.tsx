@@ -1,14 +1,14 @@
+import { Anton_400Regular } from '@expo-google-fonts/anton';
 import {
-  WorkSans_400Regular,
-  WorkSans_600SemiBold,
-  WorkSans_700Bold,
-  WorkSans_800ExtraBold,
+  Barlow_400Regular,
+  Barlow_600SemiBold,
+  Barlow_700Bold,
   useFonts,
-} from '@expo-google-fonts/work-sans';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+} from '@expo-google-fonts/barlow';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { AppState, Platform, View, useColorScheme } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 
 import { registerBackgroundSync } from '@/lib/background';
 import { syncActivity } from '@/lib/health';
@@ -46,7 +46,8 @@ function Navigator() {
       screenOptions={{
         headerShadowVisible: false,
         headerStyle: { backgroundColor: c.background },
-        headerTitleStyle: { fontFamily: font.heavy, fontSize: 18 },
+        headerTintColor: c.text,
+        headerTitleStyle: { fontFamily: font.heavy, fontSize: 20 },
       }}>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
@@ -67,19 +68,17 @@ function Navigator() {
 }
 
 export default function RootLayout() {
-  const scheme = useColorScheme();
   const c = useColors();
   const [fontsLoaded, fontError] = useFonts({
-    WorkSans_400Regular,
-    WorkSans_600SemiBold,
-    WorkSans_700Bold,
-    WorkSans_800ExtraBold,
+    Anton_400Regular,
+    Barlow_400Regular,
+    Barlow_600SemiBold,
+    Barlow_700Bold,
   });
-  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const theme = {
-    ...base,
+    ...DarkTheme,
     colors: {
-      ...base.colors,
+      ...DarkTheme.colors,
       background: c.background,
       card: c.card,
       text: c.text,

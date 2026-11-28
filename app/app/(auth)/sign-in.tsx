@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import { Button, Card, Field, Logo, Screen, Txt } from '@/components/ui';
 import { errorText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { photos } from '@/theme';
 
 // Seeded accounts for stage demos against a local database.
 const DEMO = process.env.EXPO_PUBLIC_DEMO_MODE === '1';
@@ -34,14 +34,15 @@ export default function SignIn() {
     run(() => supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' }));
 
   return (
-    <Screen safeTop>
-      <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-        <Logo size={72} />
-        <Txt variant="title">Sign in to SquadFit</Txt>
-        <Txt variant="muted" style={{ textAlign: 'center' }}>
-          Your friends, your goals, something on the line.
-        </Txt>
-      </View>
+    <Screen
+      heroImage={photos.athletes}
+      hero={
+        <>
+          <Logo size={52} />
+          <Txt variant="display">SQUADFIT</Txt>
+          <Txt variant="muted">Your friends, your goals, something on the line.</Txt>
+        </>
+      }>
       <Field
         label="Email"
         value={email}

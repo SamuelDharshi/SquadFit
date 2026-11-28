@@ -1,13 +1,18 @@
 import { router } from 'expo-router';
 
-import { Button, Card, Screen, Txt } from '@/components/ui';
+import { Button, Card, PhotoHero, Screen, Txt } from '@/components/ui';
 import { mySquads, useLoad } from '@/lib/data';
 import { usdc } from '@/lib/format';
+import { photos } from '@/theme';
 
 export default function Squads() {
   const { data, error } = useLoad(mySquads);
   return (
     <Screen>
+      <PhotoHero image={photos.runners} height={190} inset>
+        <Txt variant="title">Run together</Txt>
+        <Txt variant="muted">One goal. One deadline. No hiding.</Txt>
+      </PhotoHero>
       {error && <Txt variant="error">{error}</Txt>}
       {data?.map((s) => (
         <Card key={s.id}>

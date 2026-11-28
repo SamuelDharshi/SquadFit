@@ -9,7 +9,7 @@ import { errorText, localDate, timeLeft } from '@/lib/format';
 import { logWorkout, requestHealthAccess, healthStatus, syncActivity } from '@/lib/health';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { useColors } from '@/theme';
+import { photos, useColors } from '@/theme';
 
 const DEFAULT_DAILY_STEPS = 8000;
 
@@ -69,6 +69,7 @@ export default function Home() {
 
   return (
     <Screen
+      heroImage={photos.lifter}
       hero={
         <View style={styles.inline}>
           <Avatar name={profile?.display_name ?? '?'} highlight />
