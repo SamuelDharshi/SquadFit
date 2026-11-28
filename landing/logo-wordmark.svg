@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 32">
+  <g fill="#FF1F3D">
+    <path d="M2 28 7 16h5L7 28Z"/>
+    <path d="M11 28 18.5 10h5L16 28Z"/>
+    <path d="M20 28 30 4h5L25 28Z"/>
+  </g>
+  <text x="44" y="24" font-family="'Bricolage Grotesque', system-ui, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">SquadFit</text>
+</svg>
