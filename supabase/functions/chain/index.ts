@@ -52,7 +52,7 @@ async function unlinkWallet({ userId }: Ctx) {
 async function startDemoWeek({ db }: Ctx) {
   const { data, error } = await db.rpc('start_demo_week', {
     p_day_seconds: 180,
-    p_effort_scale: 0.05,
+    p_effort_scale: 0.02,
   });
   if (error) throw new HttpError(409, error.message);
   const week = await readWeek(data.id);
