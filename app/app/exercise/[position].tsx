@@ -2,24 +2,27 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { CameraReps } from '@/components/CameraReps';
 import { Button, Card, Ring, Screen, Txt } from '@/components/ui';
 import { announceExercise } from '@/lib/coach';
 import { useLoad } from '@/lib/data';
 import { errorText } from '@/lib/format';
 import { readTodaysRuns } from '@/lib/health';
+import { moveFor } from '@/lib/reps';
 import {
   finishExercise,
   loadToday,
   startExercise,
   targetFor,
   type Exercise,
-  type SeasonWeek,
-} from '@/lib/milestones';
+  type Week,
+} from '@/lib/team';
 import { useSession } from '@/lib/session';
 import { useNow } from '@/lib/useNow';
 
-function Player({ exercise, week }: { exercise: Exercise; week: SeasonWeek }) {
+function Player({ exercise, week }: { exercise: Exercise; week: Week }) {
   const target = targetFor(exercise, week);
+  const move = target.mode === 'reps' ? moveFor(exercise.name) : null;
   const [startedAt, setStartedAt] = useState<number>();
   const [reps, setReps] = useState(0);
   const [run, setRun] = useState<{ meters: number; seconds: number }>();
@@ -111,7 +114,26 @@ function Player({ exercise, week }: { exercise: Exercise; week: SeasonWeek }) {
         </>
       )}
 
-      {target.mode === 'reps' && (
+      {target.mode === 'reps' && move && (
+        <>
+          {!startedAt ? (
+            <>
+              <Txt variant="muted">{target.reps} reps, counted by your front camera.</Txt>
+              <Button title="Start camera" icon="camera" busy={busy} onPress={start} />
+            </>
+          ) : (
+            <CameraReps
+              move={move}
+              target={target.reps}
+              secondsLeft={Math.max(0, target.minSeconds - elapsed)}
+              busy={busy}
+              onDone={(counted) => finish({ source: 'camera', reps: counted })}
+            />
+          )}
+        </>
+      )}
+
+      {target.mode === 'reps' && !move && (
         <>
           <Ring value={reps} max={target.reps} label={`of ${target.reps} reps`} />
           {!startedAt ? (

@@ -6,9 +6,9 @@ import { errorText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { photos } from '@/theme';
 
-// Seeded accounts for stage demos against a local database.
+// Seeded test accounts, shown only in demo builds.
 const DEMO = process.env.EXPO_PUBLIC_DEMO_MODE === '1';
-const DEMO_USERS = ['priya', 'ravi', 'arjun', 'meera'];
+const DEMO_USERS = ['aanya', 'dev', 'rohan'];
 
 export default function SignIn() {
   const [email, setEmail] = useState('');

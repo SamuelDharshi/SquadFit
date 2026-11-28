@@ -4,9 +4,9 @@ import { Button, Card, Screen, Txt } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 
 const STEPS = [
-  ['Make a squad', 'Up to 8 friends, one weekly step or workout goal.'],
-  ['Pledge and vouch', 'Lock a small pledge. Back a friend you believe in.'],
-  ['Settle the week', 'Hit the goal and get it back, plus a share of what others missed.'],
+  ['Make a team', '5 to 8 friends with a team name.'],
+  ['Deposit and race', '2 USDC each. Do the daily five before your teammates.'],
+  ['Saturday', 'The top scorer takes the pot plus 20. The best team wins 50 each.'],
 ];
 
 export default function Onboarding() {
