@@ -1,6 +1,7 @@
 import { createAudioPlayer } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
+import * as Speech from 'expo-speech';
 
 import { exerciseAudio, reminderAudio } from './coach-tools';
 
@@ -16,16 +17,23 @@ async function play(audio_base64: string) {
   player.play();
 }
 
+/** ElevenLabs audio when there is any, otherwise the phone's own voice. */
+async function say({ text, audio_base64 }: { text: string; audio_base64: string | null }) {
+  if (audio_base64) return play(audio_base64);
+  await Speech.stop();
+  Speech.speak(text);
+}
+
 /** Speaks the user's current standing using server-side text-to-speech. */
 export async function playReminder(): Promise<string> {
-  const { text, audio_base64 } = await reminderAudio();
-  await play(audio_base64);
-  return text;
+  const reminder = await reminderAudio();
+  await say(reminder);
+  return reminder.text;
 }
 
 /** The coach reads out one of today's exercises. */
 export async function announceExercise(position: number): Promise<void> {
-  await play((await exerciseAudio(position)).audio_base64);
+  await say(await exerciseAudio(position));
 }
 
 Notifications.setNotificationHandler({
