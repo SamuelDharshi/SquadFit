@@ -19,7 +19,7 @@ export default function Onboarding() {
           <Txt variant="muted">{text}</Txt>
         </Card>
       ))}
-      <Txt variant="muted">This build uses play money: no real USDC moves.</Txt>
+      <Txt variant="muted">Devnet only: test USDC, no real money.</Txt>
       <Button title="Set up my profile" onPress={() => router.push('/profile-setup')} />
       <Button title="Sign out" secondary onPress={() => supabase.auth.signOut()} />
     </Screen>

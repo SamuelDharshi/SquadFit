@@ -15,7 +15,6 @@ import {
   secondsLeftInDay,
   useSeasonRealtime,
 } from '@/lib/milestones';
-import { startDemoWeek } from '@/lib/onchain';
 import { useSession } from '@/lib/session';
 import { useNow } from '@/lib/useNow';
 import { photos, useColors } from '@/theme';
@@ -56,7 +55,7 @@ export default function TodayScreen() {
     );
   }
 
-  const { week, day, exercises, done, finishers, mine, demoAllowed } = data;
+  const { week, day, exercises, done, finishers, mine } = data;
   const rest = day > 5;
   const left = secondsLeftInDay(week, now);
   // The day rolled over while this screen was open.
@@ -74,7 +73,7 @@ export default function TodayScreen() {
 
       {isDemo(week) && (
         <Txt variant="warning">
-          Demo week: shorter targets. Runs are timed, not verified.
+          Short week: reduced targets, runs are timed.
         </Txt>
       )}
 
@@ -168,20 +167,6 @@ export default function TodayScreen() {
       )}
 
       {message && <Txt>{message}</Txt>}
-      {/* Hidden while a demo week is running, so nobody restarts it by accident. */}
-      {demoAllowed && (!isDemo(week) || rest) && (
-        <Button
-          title="Start demo week"
-          secondary
-          busy={busy}
-          onPress={() =>
-            run(async () => {
-              await startDemoWeek();
-              return 'Demo week started. 3 minutes per day.';
-            })
-          }
-        />
-      )}
     </Screen>
   );
 }

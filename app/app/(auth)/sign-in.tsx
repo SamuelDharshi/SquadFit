@@ -80,7 +80,7 @@ export default function SignIn() {
       {error && <Txt variant="error">{error}</Txt>}
       {DEMO && (
         <Card>
-          <Txt variant="heading">Demo accounts</Txt>
+          <Txt variant="heading">Quick sign in</Txt>
           {DEMO_USERS.map((name) => (
             <Button
               key={name}
