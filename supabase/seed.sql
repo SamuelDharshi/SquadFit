@@ -71,3 +71,6 @@ insert into workout_plans (user_id, source_url, title, plan_json) values
       {"name":"Bodyweight squat","sets":3,"reps":"12","rest_seconds":60,"notes":"Knees track over toes"},
       {"name":"Incline push-up","sets":3,"reps":"10","rest_seconds":60,"notes":""},
       {"name":"Plank","sets":3,"reps":"30 s","rest_seconds":45,"notes":"Keep hips level"}]}');
+
+-- Demo project only: allow "Start demo week" from the app.
+update app_settings set demo_mode = true;
