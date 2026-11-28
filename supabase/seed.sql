@@ -58,13 +58,6 @@ join (values
 ) as w(name, days) on w.name = p.display_name
 cross join lateral unnest(w.days) with ordinality as d(steps, i);
 
-insert into pledges (squad_id, user_id, week, amount)
-select 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', id, 1, 2 from profiles;
-
-insert into vouches (squad_id, voucher_id, member_id, week, amount) values
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', 1, 1),
-  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444', 1, 1);
-
 insert into workout_plans (user_id, source_url, title, plan_json) values
   ('22222222-2222-4222-8222-222222222222', 'https://example.com/beginner-full-body', 'Beginner full body',
    '{"kind":"workout","title":"Beginner full body","exercises":[

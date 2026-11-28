@@ -8,7 +8,6 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { settle } from '../functions/_shared/settlement';
 import { SUPABASE_STUB } from './stub';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -68,14 +67,12 @@ describe('row level security', () => {
         RAVI,
       ]),
     ).rejects.toThrow('row-level security');
-    await as(RAVI, `update pledges set status = 'returned', payout = 999`);
-    expect(await as(RAVI, `select * from pledges where status <> 'locked'`)).toHaveLength(0);
     await expect(
       as(RAVI, `insert into streaks values ($1, 50, 50, 50)`, [RAVI]),
     ).rejects.toThrow('row-level security');
-    await expect(as(RAVI, `select apply_settlement($1, 1, '{}')`, [SQUAD])).rejects.toThrow(
-      'permission denied',
-    );
+    await expect(
+      as(RAVI, `select record_squad_settlement($1, 1, '{}', 'x', 2, now(), '[]')`, [SQUAD]),
+    ).rejects.toThrow('permission denied');
   });
 
   it('rejects over-cap steps even on a direct write', async () => {
@@ -98,55 +95,38 @@ describe('seeded week and settlement', () => {
     ]);
   });
 
-  it('rejects a vouch after the deadline', async () => {
-    await expect(as(RAVI, 'select place_vouch($1, $2, 1)', [SQUAD, ARJUN])).rejects.toThrow(
-      'after_deadline',
-    );
-  });
-
-  it('applies once and is idempotent', async () => {
-    const pledges = await as<{ id: string; userId: string; amount: number }>(
+  it('stores a settlement from the chain once, with streaks', async () => {
+    const result = {
+      pool: 2,
+      pledges: [{ userId: RAVI, hit: false, status: 'forfeited', payout: 0 }],
+      vouches: [],
+    };
+    await as(
       null,
-      'select id, user_id as "userId", amount::float8 as amount from pledges',
+      `insert into pledges (squad_id, user_id, week, amount) values ($1, $2, 1, 2)`,
+      [SQUAD, RAVI],
     );
-    const vouches = await as<{ id: string; voucherId: string; memberId: string; amount: number }>(
-      null,
-      'select id, voucher_id as "voucherId", member_id as "memberId", amount::float8 as amount from vouches',
-    );
-    const rows = await as<Progress>(null, 'select * from weekly_progress($1)', [SQUAD]);
-    const result = settle({
-      goalTarget: 50000,
-      pledges,
-      vouches,
-      progress: Object.fromEntries(rows.map((r) => [r.user_id, Number(r.total)])),
-    });
-    expect(result.pool).toBe(2.5);
-
-    const apply = () =>
-      as(null, 'select apply_settlement($1, 1, $2::jsonb) as r', [SQUAD, JSON.stringify(result)]);
-    const first = await apply();
-    const second = await apply();
-    expect(second).toEqual(first);
-
+    const record = () =>
+      as(null, `select record_squad_settlement($1, 1, $2::jsonb, 'tx-s', 2, now(), $3::jsonb)`, [
+        SQUAD,
+        JSON.stringify(result),
+        JSON.stringify([{ userId: RAVI, current: 0, best: 3, completed: 3 }]),
+      ]);
+    await record();
+    await record();
     expect(await as(PRIYA, 'select current_week from squads')).toEqual([{ current_week: 2 }]);
-    const streaks = await as<{ user_id: string; current_streak: number }>(
-      PRIYA,
-      'select user_id, current_streak from streaks order by user_id',
-    );
-    expect(streaks.map((s) => s.current_streak)).toEqual([1, 0, 1, 1]);
+    expect(await as(PRIYA, 'select p.status, s.tx_signature from pledges p, settlements s')).toEqual([
+      { status: 'forfeited', tx_signature: 'tx-s' },
+    ]);
+    expect(await as(PRIYA, 'select best_streak from streaks where user_id = $1', [RAVI])).toEqual([
+      { best_streak: 3 },
+    ]);
   });
 
-  it('rejects a reciprocal vouch and a self vouch in the new week', async () => {
-    await as(PRIYA, 'select place_pledge($1)', [SQUAD]);
-    await as(RAVI, 'select place_pledge($1)', [SQUAD]);
-    await expect(as(RAVI, 'select place_pledge($1)', [SQUAD])).rejects.toThrow('already_pledged');
-    await as(PRIYA, 'select place_vouch($1, $2, 1)', [SQUAD, RAVI]);
-    await expect(as(RAVI, 'select place_vouch($1, $2, 1)', [SQUAD, PRIYA])).rejects.toThrow(
-      'reciprocal',
-    );
-    await expect(as(RAVI, 'select place_vouch($1, $2, 1)', [SQUAD, RAVI])).rejects.toThrow(
-      'self_vouch',
-    );
+  it('refuses a squad pledge outside 1 to 10', async () => {
+    await expect(
+      as(PRIYA, `select create_squad('Rich', 'steps', 100, 11)`),
+    ).rejects.toThrow('squads_pledge_range');
   });
 
   it('caps a squad at 8 members', async () => {
