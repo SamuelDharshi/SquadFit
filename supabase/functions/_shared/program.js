@@ -4,6 +4,7 @@
  * Discriminators come from program/out/squadfit.json.
  */
 
+/* eslint-disable */
 export const PROGRAM_ID = 'FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W';
 export const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 

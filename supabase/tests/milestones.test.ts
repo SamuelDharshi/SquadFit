@@ -45,8 +45,11 @@ async function doExercises(user: string, count = 5) {
   }
 }
 
-const complete = (user: string) =>
-  as<{ finish_rank: number; points: number }>(null, 'select * from record_completion($1)', [user]);
+const ready = (user: string) =>
+  as<{ week_id: number; day: number }>(null, 'select * from ready_to_complete($1)', [user]);
+
+const record = (user: string, rank: number, points: number, tx: string) =>
+  as(null, 'select record_chain_completion($1, $2, 0, $3, $4, $5)', [user, weekId, rank, points, tx]);
 
 beforeAll(async () => {
   db = new PGlite({ extensions: { pgcrypto } });
@@ -80,89 +83,60 @@ describe('daily milestones', () => {
     await expect(as(users[0], 'select finish_exercise(1)')).rejects.toThrow('not_started');
   });
 
-  it('needs all five before it counts', async () => {
+  it('is only ready for the chain after all five', async () => {
     await doExercises(users[6], 4);
-    await expect(complete(users[6])).rejects.toThrow('exercises_unfinished');
+    await expect(ready(users[6])).rejects.toThrow('exercises_unfinished');
+    await doExercises(users[0]);
+    expect(await ready(users[0])).toEqual([{ week_id: weekId, day: 0 }]);
   });
 
-  it('gives 5,4,3,2,1 in finish order and 0 to the sixth', async () => {
-    const results = [];
-    for (const user of users.slice(0, 6)) {
-      await doExercises(user);
-      results.push((await complete(user))[0]);
-    }
-    expect(results.map((r) => [r.finish_rank, r.points])).toEqual([
-      [1, 5],
-      [2, 4],
-      [3, 3],
-      [4, 2],
-      [5, 1],
-      [6, 0],
+  it('mirrors what the program decided, once', async () => {
+    await record(users[0], 1, 5, 'tx-a');
+    await expect(record(users[0], 1, 5, 'tx-a')).rejects.toThrow('already_completed');
+    await expect(ready(users[0])).rejects.toThrow('already_completed');
+    await record(users[1], 2, 4, 'tx-b');
+    const rows = await as<{ display_name: string; points: number; tx_signature: string }>(
+      users[2],
+      'select * from board_week($1)',
+      [weekId],
+    );
+    expect(rows.map((r) => [r.display_name, r.points, r.tx_signature])).toEqual([
+      ['P0', 5, 'tx-a'],
+      ['P1', 4, 'tx-b'],
     ]);
   });
 
-  it('rejects a second completion the same day', async () => {
-    await expect(complete(users[0])).rejects.toThrow('already_completed');
-  });
-
-  it('does not let a signed-in user rank themselves or write scores', async () => {
-    await expect(as(users[1], 'select record_completion($1)', [users[1]])).rejects.toThrow(
-      'permission denied',
-    );
+  it('does not let a signed-in user write results or attach a wallet', async () => {
+    await expect(
+      as(users[1], `select record_chain_completion($1, $2, 1, 1, 5, 'forged')`, [users[1], weekId]),
+    ).rejects.toThrow('permission denied');
+    await expect(
+      as(users[1], `select record_chain_settlement($1, '[]', 'forged')`, [weekId]),
+    ).rejects.toThrow('permission denied');
+    await expect(
+      as(users[1], `update profiles set wallet_address = 'someone-elses' where id = $1`, [users[1]]),
+    ).rejects.toThrow('wallet_is_server_managed');
     await as(users[1], 'update player_week_scores set total = 999');
     const [row] = await as<{ total: number }>(users[1], 'select total from player_week_scores');
     expect(row.total).toBe(4);
   });
 
-  it('refuses to settle before the rest day', async () => {
-    await jumpToDay(5);
-    await expect(as(users[0], 'select settle_season_week($1)', [weekId])).rejects.toThrow(
-      'before_rest_day',
+  it('records winners by their wallet', async () => {
+    await as(null, `update profiles set wallet_address = 'WalletP0' where id = $1`, [users[0]]);
+    await as(null, `select record_chain_settlement($1, '[{"wallet":"WalletP0","amount":20}]', 'tx-s')`, [
+      weekId,
+    ]);
+    const winners = await as<{ display_name: string; amount: string }>(
+      users[3],
+      'select * from season_winner_names($1)',
+      [weekId],
     );
+    expect(winners.map((w) => [w.display_name, Number(w.amount)])).toEqual([['P0', 20]]);
   });
 
-  it('splits the prize equally on a tie, once', async () => {
-    // Second day: user 1 finishes first (5) and user 0 second (4): both reach 9.
-    await jumpToDay(1);
-    for (const user of [users[1], users[0]]) {
-      await doExercises(user);
-      await complete(user);
-    }
+  it('is not available on the rest day', async () => {
     await jumpToDay(6);
-    await expect(complete(users[2])).rejects.toThrow('rest_day');
-    const settle = () =>
-      as<{ user_id: string; amount: string }>(
-        users[3],
-        'select * from settle_season_week($1) order by user_id',
-        [weekId],
-      );
-    const winners = await settle();
-    expect(winners.map((w) => [w.user_id, Number(w.amount)])).toEqual([
-      [users[0], 10],
-      [users[1], 10],
-    ]);
-    expect(await settle()).toEqual(winners);
-  });
-
-  it('lets only a winner claim, once', async () => {
-    await expect(as(users[3], 'select claim_prize($1)', [weekId])).rejects.toThrow(
-      'nothing_to_claim',
-    );
-    await as(users[0], 'select claim_prize($1)', [weekId]);
-    await expect(as(users[0], 'select claim_prize($1)', [weekId])).rejects.toThrow(
-      'nothing_to_claim',
-    );
-  });
-
-  it('shows names and points on the boards', async () => {
-    const rows = await as<{ display_name: string; points: number; wins: number }>(
-      users[4],
-      'select * from board_all_time()',
-    );
-    expect(rows.slice(0, 3).map((r) => [r.display_name, r.points, r.wins])).toEqual([
-      ['P0', 9, 1],
-      ['P1', 9, 1],
-      ['P2', 3, 0],
-    ]);
+    await expect(ready(users[2])).rejects.toThrow('rest_day');
+    await expect(as(users[2], 'select start_exercise(1)')).rejects.toThrow('rest_day');
   });
 });
