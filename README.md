@@ -28,6 +28,14 @@ and a Solana program pays the winners.</p>
 </p>
 
 <p align="center">
+  <a href="#solana"><img src="app/public/brands/solana.png" width="46" height="46" alt="Solana"></a>&nbsp;&nbsp;&nbsp;
+  <a href="#firecrawl"><img src="app/public/brands/firecrawl.png" width="46" height="46" alt="Firecrawl"></a>&nbsp;&nbsp;&nbsp;
+  <a href="#supabase"><img src="app/public/brands/supabase.png" width="46" height="46" alt="Supabase"></a>&nbsp;&nbsp;&nbsp;
+  <a href="#elevenlabs"><img src="app/public/brands/elevenlabs.png" width="46" height="46" alt="ElevenLabs"></a>&nbsp;&nbsp;&nbsp;
+  <a href="#expo"><img src="app/public/brands/expo.png" width="46" height="46" alt="Expo"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/landing.png" width="840" alt="SquadFit landing page">
 </p>
 
@@ -50,16 +58,20 @@ and a Solana program pays the winners.</p>
 3. [How it works, in pictures](#how-it-works-in-pictures)
 4. [Sequence diagrams](#sequence-diagrams)
 5. [How to use the app](#how-to-use-the-app)
-6. [Built with Expo](#built-with-expo)
-7. [Counting reps with the camera](#counting-reps-with-the-camera)
-8. [The voice coach (ElevenLabs)](#the-voice-coach-elevenlabs)
-9. [Supabase and the SQL](#supabase-and-the-sql)
-10. [Architecture](#architecture)
-11. [The Solana program](#the-solana-program)
-12. [Proof on devnet](#proof-on-devnet)
-13. [Solana dApp Store](#solana-dapp-store)
-14. [Run it yourself](#run-it-yourself)
-15. [What works and what does not](#what-works-and-what-does-not)
+6. [The whole app, screen by screen](#the-whole-app-screen-by-screen)
+7. [Sponsor technology](#sponsor-technology): [Solana](#solana) · [Solana Mobile](#solana-mobile) · [Firecrawl](#firecrawl) · [Supabase](#supabase) · [ElevenLabs](#elevenlabs) · [Expo](#expo)
+8. [Built with Expo](#built-with-expo)
+9. [Counting reps with the camera](#counting-reps-with-the-camera)
+10. [The voice coach (ElevenLabs)](#the-voice-coach-elevenlabs)
+11. [Supabase and the SQL](#supabase-and-the-sql)
+12. [Architecture](#architecture)
+13. [The Solana program](#the-solana-program)
+14. [Proof on devnet](#proof-on-devnet)
+15. [Solana dApp Store](#solana-dapp-store)
+16. [Run it yourself](#run-it-yourself)
+17. [What works and what does not](#what-works-and-what-does-not)
+18. [Every resource we used](#every-resource-we-used)
+19. [Sponsor feedback](#sponsor-feedback)
 
 ## The idea
 
@@ -286,6 +298,326 @@ to deposit for the next week.
 
 ### 7. Season
 After four weeks the champion team's members can claim and **Mint champion badge**.
+
+## The whole app, screen by screen
+
+```
+ sign in --> profile --> wallet --> team --> deposit --> today --> exercise --> finish
+                                                                                  |
+          next week <-- deposit <-- claim <-- results <-- Saturday <-- ranks <----+
+```
+
+| Screen | | What happens there |
+| --- | :-: | --- |
+| **Sign in** | <img src="docs/screenshots/sign-in.png" width="150" alt="Sign in"> | Email and a 6-digit code. Test members are one tap on the web |
+| **Home** | <img src="docs/screenshots/home.png" width="150" alt="Home"> | Steps, points, your team, body numbers and the coach |
+| **Team** | <img src="docs/screenshots/team.png" width="150" alt="Team"> | The pot, what the winner gets, the deposit button, members and invite QR |
+| **Today** | <img src="docs/screenshots/today.png" width="150" alt="Today"> | Five exercises, teammates done, points still open |
+| **Ranks** | <img src="docs/screenshots/ranks.png" width="150" alt="Ranks"> | Teams by average this week and all time, with Explorer links |
+| **Results** | <img src="docs/screenshots/results.png" width="150" alt="Results"> | Winners, settle and claim buttons, season state, share image |
+
+## Sponsor technology
+
+| | Sponsor | What it does in SquadFit | If you removed it |
+| :-: | --- | --- | --- |
+| <img src="app/public/brands/solana.png" width="28" height="28" alt=""> | [Solana](#solana) | Holds deposits, ranks finishers, picks winners, pays prizes, opens new weeks | No pot, and anyone running the server could edit the leaderboard |
+| <img src="landing/brand/phantom.png" width="28" height="28" alt=""> <img src="landing/brand/solflare.png" width="28" height="28" alt=""> | [Solana Mobile](#solana-mobile) | Signs deposits and claims on a phone through Mobile Wallet Adapter | No way to sign on Android |
+| <img src="app/public/brands/firecrawl.png" width="28" height="28" alt=""> | [Firecrawl](#firecrawl) | Turns any workout or recipe web page into a structured plan | You would retype plans by hand |
+| <img src="app/public/brands/supabase.png" width="28" height="28" alt=""> | [Supabase](#supabase) | Accounts, database, rules, edge functions, live updates | No app backend |
+| <img src="app/public/brands/elevenlabs.png" width="28" height="28" alt=""> | [ElevenLabs](#elevenlabs) | A voice coach that talks, with real numbers | A silent app |
+| <img src="app/public/brands/expo.png" width="28" height="28" alt=""> | [Expo](#expo) | One codebase for Android and the web | Two apps to write |
+
+### Solana
+
+<img src="app/public/brands/solana.png" width="56" height="56" alt="">
+
+The money and the scoring live in one Anchor program. The server may only say "this member did the
+five". Everything that follows from it is decided on-chain.
+
+```
+   server (oracle)                        teams program
+   ---------------                        -------------
+   "Aanya finished day 3"  ----------->   which day is it by the chain clock?
+                                          has she deposited? are there 5 deposits?
+                                          already finished today?
+                                          count the finishers  ->  place
+                                          place -> 5 4 3 2 1 0 points
+                                          six days done?        +2
+                                          came last last week?  +1
+```
+
+**Scoring, decided by the program** ([`program/programs/teams/src/lib.rs`](https://github.com/SamuelDharshi/SquadFit/blob/main/program/programs/teams/src/lib.rs#L184-L226))
+
+```rust
+pub fn complete_milestone(ctx: Context<CompleteMilestone>, day: u8) -> Result<()> {
+    let week = &ctx.accounts.week;
+    let now = Clock::get()?.unix_timestamp;
+    require!(now >= week.start_ts, TeamError::WeekNotStarted);
+    let today = (now - week.start_ts) / week.day_seconds;
+    require!(today < DAYS, TeamError::RestDay);
+    require!(i64::from(day) == today, TeamError::WrongDay);
+
+    let member = ctx.accounts.member.key();
+    let team_week_key = ctx.accounts.team_week.key();
+    let team_week = &mut ctx.accounts.team_week;
+    require!(!team_week.settled, TeamError::AlreadySettled);
+    require!(team_week.count >= MIN_MEMBERS, TeamError::TeamTooSmall);
+    let index = roster_index(team_week, &member)?;
+    let bit = 1u8 << day;
+    require!(team_week.done[index] & bit == 0, TeamError::AlreadyFinished);
+
+    let first_finish = team_week.done[index] == 0;
+    team_week.done[index] |= bit;
+    team_week.finishers[day as usize] += 1;
+    let rank = team_week.finishers[day as usize];
+    let points = if rank <= 5 { 6 - rank } else { 0 };
+    team_week.day_points[index][day as usize] = points;
+
+    let mut bonus = 0;
+    if team_week.done[index] == (1 << DAYS) - 1 {
+        bonus += STREAK_POINTS;
+    }
+    if first_finish {
+        if let Some(previous) = &ctx.accounts.previous {
+            require!(
+                previous.team == team_week.team && previous.week + 1 == week.number,
+                TeamError::WrongPreviousWeek
+            );
+            if came_last(previous, &member) {
+                bonus += COMEBACK_POINTS;
+            }
+        }
+    }
+    team_week.totals[index] += points + bonus;
+    emit!(MilestoneFinished { team_week: team_week_key, member, day, rank, points, bonus });
+    Ok(())
+}
+```
+
+**Who gets the comeback point** ([`program/programs/teams/src/lib.rs`](https://github.com/SamuelDharshi/SquadFit/blob/main/program/programs/teams/src/lib.rs#L484-L490))
+
+```rust
+fn came_last(previous: &TeamWeek, wallet: &Pubkey) -> bool {
+    let totals = &previous.totals[..previous.count as usize];
+    let (Some(low), Some(high)) = (totals.iter().min(), totals.iter().max()) else {
+        return false;
+    };
+    low < high && roster_index(previous, wallet).is_ok_and(|i| totals[i] == *low)
+}
+```
+
+Accounts:
+
+```
+  Config ["config"]                    admin, oracle, USDC mint
+  Treasury ["treasury"]                pays bonuses, global and season prizes
+  Week ["week", n]                     start time, best average, top teams
+  Season ["season", first week]        four weeks of wins and points
+  Team ["team", name]                  members, locked while racing
+  TeamWeek ["team_week", team, n]      who deposited, finish counters, points, claims
+  Vault ["week_vault", team week]      that team's deposits for that week
+```
+
+### Solana Mobile
+
+<img src="landing/brand/phantom.png" width="28" height="28" alt=""> <img src="landing/brand/solflare.png" width="28" height="28" alt="">
+
+On Android the wallet is a separate app. Mobile Wallet Adapter opens it, asks, and returns. The same
+functions are implemented for the browser in `wallet.web.ts`.
+
+**Connecting and proving ownership** ([`app/src/lib/wallet.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/app/src/lib/wallet.ts#L14-L26))
+
+```ts
+export async function connectAndSign(
+  message: string,
+): Promise<{ address: string; signature: Uint8Array }> {
+  return transact(async (wallet) => {
+    const { accounts } = await wallet.authorize({ identity: IDENTITY, chain: 'solana:devnet' });
+    const [signed] = await wallet.signMessages({
+      addresses: [accounts[0].address],
+      payloads: [new TextEncoder().encode(message)],
+    });
+    // The wallet returns the message with the 64-byte signature appended.
+    return { address: toPublicKey(accounts[0].address).toBase58(), signature: signed.slice(-64) };
+  });
+}
+```
+
+### Firecrawl
+
+<img src="app/public/brands/firecrawl.png" width="56" height="56" alt="">
+
+People save workout plans from blogs and then never follow them. In SquadFit you paste the link, and
+the plan comes back as data the app can list and the coach can talk you through.
+
+```
+  you paste a link            Supabase edge function               Firecrawl
+  +---------------+          +----------------------+          +------------------+
+  | Import a plan | -------> | import-plan          | -------> | POST /v2/scrape  |
+  | https://...   |          | 1 is it a public URL?|          | JSON schema +    |
+  +---------------+          | 2 keep the key secret|          | prompt           |
+                             +----------+-----------+          +--------+---------+
+                                        |                               |
+                                        |  <----- structured JSON ------+
+                                        v
+                             +----------------------+
+                             | normalisePlan()      |  the page is untrusted:
+                             | keep known fields    |  only expected fields,
+                             | save to workout_plans|  with length limits
+                             +----------+-----------+
+                                        v
+                         exercises: name, sets, reps, rest, notes
+                         or a recipe: ingredients and steps
+```
+
+**How to use it:** Home → **Talk to coach** → **Import a plan from a link** → paste → **Import**.
+
+**The Firecrawl call** ([`supabase/functions/import-plan/index.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/import-plan/index.ts#L8-L20))
+
+```ts
+const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${env('FIRECRAWL_API_KEY')}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    url,
+    formats: [{ type: 'json', schema: PLAN_SCHEMA, prompt: PLAN_PROMPT }],
+    onlyMainContent: true,
+  }),
+  signal: AbortSignal.timeout(90_000),
+});
+```
+
+**The shape we ask Firecrawl for** ([`supabase/functions/_shared/plan.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/_shared/plan.ts#L3-L26))
+
+```ts
+export const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    kind: { type: 'string', enum: ['workout', 'recipe'] },
+    title: { type: 'string' },
+    exercises: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          sets: { type: 'number' },
+          reps: { type: 'string' },
+          rest_seconds: { type: 'number' },
+          notes: { type: 'string' },
+        },
+        required: ['name'],
+      },
+    },
+    ingredients: { type: 'array', items: { type: 'string' } },
+    steps: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['kind', 'title'],
+};
+```
+
+**The instruction** ([`supabase/functions/_shared/plan.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/_shared/plan.ts#L28-L29))
+
+```ts
+export const PLAN_PROMPT =
+  'Extract the workout plan on this page. If it is a recipe instead, set kind to "recipe" and fill ingredients and steps. Do not invent anything that is not on the page.';
+```
+
+### Supabase
+
+<img src="app/public/brands/supabase.png" width="56" height="56" alt="">
+
+Supabase is the whole backend: email-code sign-in, Postgres with row level security, SQL functions
+that enforce the rules, Edge Functions that talk to Solana, ElevenLabs and Firecrawl, and Realtime
+so screens move when a teammate finishes. Tables, functions and queries are listed in full under
+[Supabase and the SQL](#supabase-and-the-sql).
+
+**Live screens with Realtime** ([`app/src/lib/team.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/app/src/lib/team.ts#L438-L448))
+
+```ts
+export function useSeasonRealtime(onChange: () => void) {
+  useEffect(() => {
+    const channel = supabase
+      .channel(`season:${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'season_pings' }, onChange)
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [onChange]);
+}
+```
+
+### ElevenLabs
+
+<img src="app/public/brands/elevenlabs.png" width="56" height="56" alt="">
+
+```
+  talk:   app --token--> ElevenLabs agent --asks--> app tool --> Supabase --> real number
+  read:   app --> coach-tools --> text-to-speech --> mp3 --> speaker
+                                   (no audio? the device voice reads the same words)
+```
+
+**Tools the agent can call** ([`app/src/lib/coach-tools.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/app/src/lib/coach-tools.ts#L9-L13))
+
+```ts
+export const coachClientTools = {
+  get_my_steps_today: async () => JSON.stringify(await coachTool('get_my_steps_today')),
+  get_squad_status: async () => JSON.stringify(await coachTool('get_squad_status')),
+  get_next_workout: async () => JSON.stringify(await coachTool('get_next_workout')),
+};
+```
+
+**Text-to-speech, with a fallback** ([`supabase/functions/coach-tools/index.ts`](https://github.com/SamuelDharshi/SquadFit/blob/main/supabase/functions/coach-tools/index.ts#L111-L127))
+
+```ts
+async function speak(message: string) {
+  const voice = Deno.env.get('ELEVENLABS_VOICE_ID') || 'JBFqnCBsd6RMkjVDRZzb';
+  const res = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`,
+    {
+      method: 'POST',
+      headers: { 'xi-api-key': env('ELEVENLABS_API_KEY'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: message, model_id: 'eleven_flash_v2_5' }),
+    },
+  );
+  // No audio from ElevenLabs: send the words, and the device reads them out.
+  if (!res.ok) {
+    console.error('elevenlabs', res.status);
+    return { text: message, audio_base64: null };
+  }
+  return { text: message, audio_base64: encodeBase64(new Uint8Array(await res.arrayBuffer())) };
+}
+```
+
+### Expo
+
+<img src="app/public/brands/expo.png" width="56" height="56" alt="">
+
+The same screens run on Android and on the web. Where the platforms differ, a `.web.tsx` file sits
+beside the native one: wallet, coach, rep camera and result sharing.
+
+**The rep-counting camera on Android** ([`app/src/components/PoseCamera.tsx`](https://github.com/SamuelDharshi/SquadFit/blob/main/app/src/components/PoseCamera.tsx#L24-L37))
+
+```tsx
+<WebView
+  // A secure origin, so the page may open the camera.
+  source={{ html: POSE_PAGE, baseUrl: 'https://localhost' }}
+  originWhitelist={['*']}
+  javaScriptEnabled
+  mediaPlaybackRequiresUserAction={false}
+  allowsInlineMediaPlayback
+  mediaCapturePermissionGrantType="grant"
+  scrollEnabled={false}
+  onMessage={(event) => {
+    const message = parsePoseMessage(event.nativeEvent.data);
+    if (message) onMessage(message);
+  }}
+/>
+```
 
 ## Built with Expo
 
@@ -633,6 +965,21 @@ bash program/build.sh test               # LiteSVM program tests
 | Voice | ElevenLabs speech is refused for our account; the device's voice stands in |
 | Android release APK | Built and signed for the current app; not yet tried on a phone |
 | Sharing results as an image | Works on the web; not yet tried on a phone |
+
+## Every resource we used
+
+| Resource | Used for | Where |
+| --- | --- | --- |
+| <img src="app/public/brands/usdc.png" width="18" height="18" alt=""> Our own test USDC (SPL, 6 decimals) | Deposits and prizes on devnet | [mint](https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet) |
+| Anchor 1.2, LiteSVM | The program and its tests | [`program/`](program) |
+| `@solana/web3.js`, SPL Token | Building and sending transactions | [`supabase/functions/`](supabase/functions) |
+| Token-2022, non-transferable | The season champion badge | [`badge`](supabase/functions/badge/index.ts) |
+| MediaPipe Pose Landmarker | Finding body joints on the device | [`posePage.ts`](app/src/lib/posePage.ts) |
+| Health Connect | Steps and runs on Android | [`health.ts`](app/src/lib/health.ts) |
+| Vercel | Hosting the website and web app | [`build-vercel.mjs`](web/build-vercel.mjs) |
+| Fonts: Geist Pixel, Bricolage Grotesque, Space Grotesk, JetBrains Mono | Type | [`app/`](app) |
+| Photos from Pexels, videos from Mixkit | Imagery | [credits](docs/media-credits.md) |
+| PGlite, Vitest | Database rules tested without a server | [`supabase/tests`](supabase/tests) |
 
 ## Sponsor feedback
 
