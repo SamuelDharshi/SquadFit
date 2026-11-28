@@ -85,7 +85,6 @@ async function conversationToken() {
   return { token: (await res.json()).token };
 }
 
-/** The sentence is built here so the endpoint cannot be used to voice arbitrary text. */
 async function reminderAudio(ctx: Ctx) {
   const { squads } = await squadStatus(ctx);
   const squad = squads[0];
@@ -97,6 +96,26 @@ async function reminderAudio(ctx: Ctx) {
       ? `${me.name}, you're ${me.short_by} ${squad.goal_type} short in ${squad.squad}. ${backers}`
       : `Nice work ${me.name}, you've hit this week's goal in ${squad.squad}.`;
   }
+  return await speak(message);
+}
+
+/** Reads out one of today's exercises, taken from the stored schedule. */
+async function exerciseAudio({ db, body }: Ctx) {
+  const { data: week, error } = await db.rpc('current_season_week');
+  if (error) throw error;
+  const day = Math.floor((Date.now() - Date.parse(week.starts_at)) / 1000 / week.day_seconds);
+  const { data: exercise } = await db
+    .from('milestone_templates')
+    .select('name, kind')
+    .match({ day_index: day, position: Number(body.position) })
+    .maybeSingle();
+  if (!exercise) throw new HttpError(404, 'unknown_exercise');
+  const cue = exercise.kind === 'hold' ? 'Hold it until the timer ends.' : 'Go when you are ready.';
+  return await speak(`Next up: ${exercise.name}. ${cue}`);
+}
+
+/** Callers build the sentence here, so no endpoint voices arbitrary text. */
+async function speak(message: string) {
   const voice = Deno.env.get('ELEVENLABS_VOICE_ID') || 'JBFqnCBsd6RMkjVDRZzb';
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`,
@@ -116,6 +135,7 @@ const tools: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   get_next_workout: nextWorkout,
   conversation_token: conversationToken,
   reminder_audio: reminderAudio,
+  exercise_audio: exerciseAudio,
 };
 
 serve(async (ctx) => {
