@@ -5,6 +5,7 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
+squads = "4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2"
 squadfit = "FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W"
 
 [provider]

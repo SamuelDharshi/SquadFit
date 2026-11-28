@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and test inside WSL/Linux. Builds in the Linux file system (much faster
 # than /mnt/d) and copies the artefacts back to program/out/.
-# Usage: bash program/build.sh [test|deploy]
+# Usage: bash program/build.sh [test]
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/share/solana/install/active_release/bin:$PATH"
 
@@ -13,22 +13,25 @@ cp "$SRC/Anchor.toml" "$SRC/Cargo.toml" "$WORK/"
 rm -rf "$WORK/programs" && cp -r "$SRC/programs" "$WORK/"
 cd "$WORK"
 
-# The program's address is the public key of this keypair. Keep it out of git.
-KEYPAIR=target/deploy/squadfit-keypair.json
-[ -f "$KEYPAIR" ] || solana-keygen new --no-bip39-passphrase --silent -o "$KEYPAIR"
-ID="$(solana-keygen pubkey "$KEYPAIR")"
-sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$ID\")/" programs/squadfit/src/lib.rs
-sed -i "s/^squadfit = \"[^\"]*\"/squadfit = \"$ID\"/" Anchor.toml
-sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$ID\")/" "$SRC/programs/squadfit/src/lib.rs"
-sed -i "s/^squadfit = \"[^\"]*\"/squadfit = \"$ID\"/" "$SRC/Anchor.toml"
-echo "program id: $ID"
+# Each program's address is the public key of its keypair. Keep them out of git.
+for NAME in squadfit squads; do
+  KEYPAIR="target/deploy/$NAME-keypair.json"
+  [ -f "$KEYPAIR" ] || solana-keygen new --no-bip39-passphrase --silent -o "$KEYPAIR"
+  ID="$(solana-keygen pubkey "$KEYPAIR")"
+  for FILE in "programs/$NAME/src/lib.rs" "$SRC/programs/$NAME/src/lib.rs"; do
+    sed -i "s/declare_id!(\"[^\"]*\")/declare_id!(\"$ID\")/" "$FILE"
+  done
+  for FILE in Anchor.toml "$SRC/Anchor.toml"; do
+    grep -q "^$NAME = " "$FILE" || sed -i "/^\[programs.devnet\]/a $NAME = \"\"" "$FILE"
+    sed -i "s/^$NAME = \"[^\"]*\"/$NAME = \"$ID\"/" "$FILE"
+  done
+  echo "$NAME program id: $ID"
+done
 
 anchor build
-cp target/deploy/squadfit.so target/idl/squadfit.json "$SRC/out/"
+cp target/deploy/*.so target/idl/*.json "$SRC/out/"
 cp Cargo.lock "$SRC/"
 
 if [ "${1:-}" = "test" ]; then
   cargo test
-elif [ "${1:-}" = "deploy" ]; then
-  solana program deploy --url devnet --program-id "$KEYPAIR" target/deploy/squadfit.so
 fi
