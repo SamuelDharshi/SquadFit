@@ -89,6 +89,45 @@ export async function syncActivity(): Promise<SyncResult> {
   return { status, saved: res.saved.length, flagged: res.flagged };
 }
 
+// Health Connect exercise types: running, treadmill running, walking.
+const RUN_TYPES = [56, 57, 79];
+
+/** Today's recorded runs and jogs, as proof for a milestone. */
+export async function readTodaysRuns(): Promise<{ meters: number; seconds: number }> {
+  if ((await healthStatus()) === 'unavailable') throw new Error('health_connect_required');
+  await requestPermission([
+    { accessType: 'read', recordType: 'ExerciseSession' },
+    { accessType: 'read', recordType: 'Distance' },
+  ]);
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const { records } = await readRecords('ExerciseSession', {
+    timeRangeFilter: {
+      operator: 'between',
+      startTime: start.toISOString(),
+      endTime: new Date().toISOString(),
+    },
+  });
+  // The longest single session counts; short ones are not added together.
+  let best = { meters: 0, seconds: 0 };
+  for (const session of records.filter((r) => RUN_TYPES.includes(r.exerciseType))) {
+    const distance = await aggregateRecord({
+      recordType: 'Distance',
+      timeRangeFilter: {
+        operator: 'between',
+        startTime: session.startTime,
+        endTime: session.endTime,
+      },
+    });
+    const found = {
+      meters: Math.round(distance.DISTANCE?.inMeters ?? 0),
+      seconds: Math.round((Date.parse(session.endTime) - Date.parse(session.startTime)) / 1000),
+    };
+    if (found.meters > best.meters || found.seconds > best.seconds) best = found;
+  }
+  return best;
+}
+
 /** Manual fallback. Workouts only: steps are never typed in. */
 export async function logWorkout(): Promise<void> {
   await callFunction('sync-activity', {

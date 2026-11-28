@@ -18,6 +18,18 @@ export function timeLeft(ms: number): string {
 }
 
 const MESSAGES: Record<string, string> = {
+  rest_day: 'Today is the rest day. No milestone.',
+  already_done: 'You have already done this one today.',
+  not_started: 'Start the exercise first.',
+  too_fast: 'That was faster than allowed. Keep going.',
+  health_connect_required: 'A run has to come from Health Connect.',
+  run_too_short: 'Health Connect does not show a long enough run today.',
+  exercises_unfinished: 'Finish all five exercises first.',
+  already_completed: 'You have already finished today.',
+  week_settled: 'This week is already settled.',
+  before_rest_day: 'The week can only be settled on the rest day.',
+  nothing_to_claim: 'There is nothing to claim.',
+  demo_mode_off: 'Demo weeks are switched off on this server.',
   squad_full: 'This squad already has 8 members.',
   invalid_invite: 'That invite code does not match any squad.',
   already_pledged: 'You have already pledged this week.',

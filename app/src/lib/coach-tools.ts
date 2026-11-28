@@ -19,5 +19,8 @@ export async function logCoachSession(userId: string, summary: string) {
   await supabase.from('coach_sessions').insert({ user_id: userId, summary });
 }
 
+export const exerciseAudio = (position: number) =>
+  coachTool<{ text: string; audio_base64: string }>('exercise_audio', { position });
+
 export const reminderAudio = () =>
   coachTool<{ text: string; audio_base64: string }>('reminder_audio');

@@ -2,21 +2,30 @@ import { createAudioPlayer } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
 
-import { reminderAudio } from './coach-tools';
+import { exerciseAudio, reminderAudio } from './coach-tools';
 
 export { coachClientTools, conversationToken, logCoachSession } from './coach-tools';
 
-/** Speaks the user's current standing using server-side text-to-speech. */
-export async function playReminder(): Promise<string> {
-  const { text, audio_base64 } = await reminderAudio();
-  const file = new File(Paths.cache, 'reminder.mp3');
+async function play(audio_base64: string) {
+  const file = new File(Paths.cache, 'coach.mp3');
   await file.write(audio_base64, { encoding: 'base64' });
   const player = createAudioPlayer(file.uri);
   player.addListener('playbackStatusUpdate', (status) => {
     if (status.didJustFinish) player.remove();
   });
   player.play();
+}
+
+/** Speaks the user's current standing using server-side text-to-speech. */
+export async function playReminder(): Promise<string> {
+  const { text, audio_base64 } = await reminderAudio();
+  await play(audio_base64);
   return text;
+}
+
+/** The coach reads out one of today's exercises. */
+export async function announceExercise(position: number): Promise<void> {
+  await play((await exerciseAudio(position)).audio_base64);
 }
 
 Notifications.setNotificationHandler({

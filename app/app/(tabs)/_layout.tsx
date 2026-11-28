@@ -9,7 +9,9 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Home', icon: 'home' },
+  { name: 'today', title: 'Today', icon: 'flame' },
   { name: 'squads', title: 'Squads', icon: 'people' },
+  { name: 'ranks', title: 'Ranks', icon: 'trophy' },
   { name: 'coach', title: 'Coach', icon: 'mic' },
   { name: 'profile', title: 'Profile', icon: 'person' },
 ];
@@ -41,6 +43,8 @@ export default function TabLayout() {
             title: tab.title,
             // Home draws its own dark header.
             headerShown: tab.name !== 'index',
+            // Coach is opened from Home, so it needs no tab button.
+            href: tab.name === 'coach' ? null : undefined,
             tabBarIcon: ({ color, size }) => (
               <Ionicons name={tab.icon} color={color as string} size={size} />
             ),

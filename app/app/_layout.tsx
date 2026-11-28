@@ -62,6 +62,8 @@ function Navigator() {
         <Stack.Screen name="squad/join" options={{ title: 'Join a squad' }} />
         <Stack.Screen name="squad/[id]" options={{ title: 'Squad' }} />
         <Stack.Screen name="import-plan" options={{ title: 'Import a plan' }} />
+        <Stack.Screen name="exercise/[position]" options={{ title: 'Exercise' }} />
+        <Stack.Screen name="results" options={{ title: 'Weekly results' }} />
       </Stack.Protected>
     </Stack>
   );
