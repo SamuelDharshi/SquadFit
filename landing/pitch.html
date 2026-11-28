@@ -49,11 +49,11 @@
   .on .podium div { animation:grow .8s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--d) * .18s + .8s); }
   @keyframes grow { to { height:var(--h); } }
 
-  svg.arch { width:100%; height:430px; }
+  svg.arch { width:100%; height:420px; overflow:visible; }
   .arch rect { fill:var(--panel); stroke:#3a3a40; stroke-width:1.5; }
   .arch .hot rect { stroke:var(--red); }
-  .arch text { fill:#fff; font:700 17px var(--mono); }
-  .arch .sub { fill:var(--muted); font:500 13px var(--mono); }
+  .arch text { fill:#fff; font:700 19px var(--mono); }
+  .arch .sub { fill:var(--muted); font:500 14px var(--mono); }
   .arch .wire { stroke:var(--red); stroke-width:2; fill:none; stroke-dasharray:7 7; }
   .on .arch .wire { animation:flow 1s linear infinite; }
   @keyframes flow { to { stroke-dashoffset:-14; } }
@@ -144,17 +144,14 @@
   <section class="slide">
     <p class="kicker a">ARCHITECTURE</p>
     <h2 class="a" style="--d:1;margin-bottom:10px">Money on Solana, everything else on Supabase</h2>
-    <svg class="arch a" style="--d:2" viewBox="0 0 1100 430" role="img" aria-label="App, Supabase, Solana programs and services">
-      <path class="wire" d="M250 90H430M250 120C340 120 330 300 430 300M670 100H850M670 300H850M550 160V250M250 70C400 -10 800 -10 960 60"/>
-      <g class="hot"><rect x="20" y="60" width="230" height="90" rx="4"/><text x="40" y="100">Expo app</text><text class="sub" x="40" y="126">Android + web</text></g>
-      <rect x="430" y="50" width="240" height="110" rx="4"/><text x="450" y="92">Supabase</text><text class="sub" x="450" y="118">auth, Postgres, RLS</text><text class="sub" x="450" y="138">edge functions, realtime</text>
-      <g class="hot"><rect x="430" y="250" width="240" height="100" rx="4"/><text x="450" y="292">Wallet</text><text class="sub" x="450" y="318">Phantom / Solflare</text></g>
-      <g class="hot"><rect x="850" y="60" width="230" height="90" rx="4"/><text x="870" y="100">Race program</text><text class="sub" x="870" y="126">ranks, prize vault</text></g>
-      <g class="hot"><rect x="850" y="255" width="230" height="90" rx="4"/><text x="870" y="295">Squads program</text><text class="sub" x="870" y="321">stakes, split, streaks</text></g>
-      <rect x="20" y="300" width="230" height="90" rx="4"/><text x="40" y="340">Services</text><text class="sub" x="40" y="366">ElevenLabs, Firecrawl</text>
-      <image href="/brand/solana.png" x="1030" y="70" width="34" height="34"/><image href="/brand/solana.png" x="1030" y="265" width="34" height="34"/>
-      <image href="/brand/supabase.png" x="622" y="62" width="34" height="34"/><image href="/brand/expo.png" x="200" y="70" width="34" height="34"/>
-      <image href="/brand/elevenlabs.png" x="160" y="310" width="30" height="30"/><image href="/brand/firecrawl.png" x="200" y="310" width="30" height="30"/>
+    <svg class="arch a" style="--d:2" viewBox="0 0 1100 430" role="img" aria-label="The SquadFit app talks to Supabase and the user's wallet; Supabase and the app talk to two Solana programs">
+      <path class="wire" d="M340 90H390M180 150V260M710 90H760M710 335C735 335 735 130 760 110M340 335H390M550 150V275M180 30C180 -5 920 -5 920 30"/>
+      <g class="hot"><rect x="20" y="30" width="320" height="120" rx="10"/><image href="/favicon.svg" x="36" y="60" width="60" height="60" clip-path="inset(0 round 10px)"/><text x="112" y="86">SquadFit app</text><text class="sub" x="112" y="110">Expo: Android + web</text></g>
+      <g><rect x="390" y="30" width="320" height="120" rx="10"/><image href="/brand/supabase.png" x="406" y="60" width="60" height="60" clip-path="inset(0 round 10px)"/><text x="482" y="86">Supabase</text><text class="sub" x="482" y="110">auth, database, functions</text></g>
+      <g class="hot"><rect x="760" y="30" width="320" height="120" rx="10"/><image href="/brand/solana.png" x="776" y="60" width="60" height="60" clip-path="inset(0 round 10px)"/><text x="852" y="86">Race program</text><text class="sub" x="852" y="110">ranks, prize vault</text></g>
+      <g class="hot"><rect x="20" y="260" width="320" height="120" rx="10"/><image href="/brand/phantom.png" x="36" y="290" width="44" height="44" clip-path="inset(0 round 10px)"/><image href="/brand/solflare.png" x="88" y="290" width="44" height="44" clip-path="inset(0 round 10px)"/><text x="144" y="316">Wallets</text><text class="sub" x="144" y="340">Phantom, Solflare</text></g>
+      <g><rect x="390" y="275" width="320" height="120" rx="10"/><image href="/brand/elevenlabs.png" x="406" y="305" width="44" height="44" clip-path="inset(0 round 10px)"/><image href="/brand/firecrawl.png" x="458" y="305" width="44" height="44" clip-path="inset(0 round 10px)"/><text x="514" y="331">Services</text><text class="sub" x="514" y="355">voice, plan import</text></g>
+      <g class="hot"><rect x="760" y="260" width="320" height="120" rx="10"/><image href="/brand/solana.png" x="776" y="290" width="60" height="60" clip-path="inset(0 round 10px)"/><text x="852" y="316">Squads program</text><text class="sub" x="852" y="340">stakes, split, streaks</text></g>
     </svg>
     <p class="big a" style="--d:3;font-size:21px">The server says who finished and how far they walked. The programs decide order, split and payout.</p>
   </section>
