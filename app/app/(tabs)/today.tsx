@@ -74,8 +74,7 @@ export default function TodayScreen() {
 
       {isDemo(week) && (
         <Txt variant="warning">
-          Demo week: short days and shortened targets. Runs are timed here instead of read from
-          Health Connect.
+          Demo week: shorter targets. Runs are timed, not verified.
         </Txt>
       )}
 

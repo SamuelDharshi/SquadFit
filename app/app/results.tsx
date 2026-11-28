@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Share, View } from 'react-native';
+import { Image, Linking, Share, View } from 'react-native';
 
 import { Button, Card, PhotoHero, Screen, Txt, styles } from '@/components/ui';
 import { useLoad } from '@/lib/data';
@@ -62,6 +62,11 @@ export default function Results() {
               : 'Top score on the rest day takes it. Ties split it.'}
         </Txt>
       </PhotoHero>
+
+      <View style={styles.inline}>
+        <Image source={require('../public/brands/usdc.png')} style={{ width: 28, height: 28 }} />
+        <Txt variant="muted">Test USDC on Solana devnet</Txt>
+      </View>
 
       {!week.settled_at && (
         <Button

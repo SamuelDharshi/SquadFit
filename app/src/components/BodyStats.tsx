@@ -35,7 +35,7 @@ export function BodyStats({ profile, steps }: { profile: Profile; steps: number 
             </Txt>
           )}
           <Txt variant="muted">
-            Estimates only. BMI ignores muscle and body shape; this is not medical advice.
+            Estimates, not medical advice.
           </Txt>
         </>
       ) : (

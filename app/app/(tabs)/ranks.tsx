@@ -72,8 +72,7 @@ export default function Ranks() {
         {data && !data.rows.length && <Txt variant="muted">No one has finished yet. Go first.</Txt>}
         <Button title="Weekly results" icon="trophy" secondary onPress={() => router.push('/results')} />
         <Txt variant="muted">
-          Finish order and points are assigned by the SquadFit program on Solana devnet. Tap the
-          arrow beside a name to see the transaction.
+          Ranked on Solana devnet. Tap an arrow to verify.
         </Txt>
       </Screen>
       <View style={{ padding: 12 }}>
