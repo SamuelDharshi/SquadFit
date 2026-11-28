@@ -1,16 +1,11 @@
 import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { Linking, Share, View } from 'react-native';
 
 import { Button, Card, PhotoHero, Screen, Txt, styles } from '@/components/ui';
 import { useLoad } from '@/lib/data';
 import { errorText, usdc } from '@/lib/format';
-import {
-  claimPrize,
-  dayIndex,
-  loadResults,
-  settleSeasonWeek,
-  useSeasonRealtime,
-} from '@/lib/milestones';
+import { dayIndex, explorerUrl, loadResults, useSeasonRealtime } from '@/lib/milestones';
+import { claimPrize, explorerAddress, settleWeek } from '@/lib/onchain';
 import { useSession } from '@/lib/session';
 import { useNow } from '@/lib/useNow';
 import { photos, useColors } from '@/theme';
@@ -61,7 +56,7 @@ export default function Results() {
         </Txt>
         <Txt variant="muted">
           {winners.length
-            ? `${usdc(Number(winners[0].amount))} each · play money`
+            ? `${usdc(Number(winners[0].amount))} each · devnet test USDC`
             : week.settled_at
               ? 'Nobody scored this week.'
               : 'Top score on the rest day takes it. Ties split it.'}
@@ -74,7 +69,7 @@ export default function Results() {
           icon="checkmark-done"
           busy={busy}
           disabled={!restStarted}
-          onPress={() => run(() => settleSeasonWeek(week.id))}
+          onPress={() => run(() => settleWeek(week.id))}
         />
       )}
 
@@ -86,8 +81,29 @@ export default function Results() {
           onPress={() => run(() => claimPrize(week.id))}
         />
       )}
-      {myWin?.claimed && (
-        <Txt variant="warning">Claimed. This is a mock claim: no USDC has moved.</Txt>
+      {myWin?.claim_tx && (
+        <Button
+          title="Claimed: view transaction"
+          icon="open-outline"
+          secondary
+          onPress={() => Linking.openURL(explorerUrl(myWin.claim_tx!))}
+        />
+      )}
+      {week.chain_address && (
+        <Button
+          title="Prize vault week on Explorer"
+          icon="open-outline"
+          secondary
+          onPress={() => Linking.openURL(explorerAddress(week.chain_address!))}
+        />
+      )}
+      {week.settle_tx && (
+        <Button
+          title="Settlement transaction"
+          icon="open-outline"
+          secondary
+          onPress={() => Linking.openURL(explorerUrl(week.settle_tx!))}
+        />
       )}
 
       {winners.length > 0 && (

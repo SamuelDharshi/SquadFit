@@ -13,9 +13,9 @@ import {
   loadToday,
   pointsAvailable,
   secondsLeftInDay,
-  startDemoWeek,
   useSeasonRealtime,
 } from '@/lib/milestones';
+import { startDemoWeek } from '@/lib/onchain';
 import { useSession } from '@/lib/session';
 import { useNow } from '@/lib/useNow';
 import { photos, useColors } from '@/theme';
@@ -26,7 +26,8 @@ const clock = (s: number) =>
     : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export default function TodayScreen() {
-  const userId = useSession().session!.user.id;
+  const { session, profile } = useSession();
+  const userId = session!.user.id;
   const c = useColors();
   const load = useCallback(() => loadToday(userId), [userId]);
   const { data, error, reload } = useLoad(load);
@@ -76,6 +77,13 @@ export default function TodayScreen() {
           Demo week: short days and shortened targets. Runs are timed here instead of read from
           Health Connect.
         </Txt>
+      )}
+
+      {!profile?.wallet_address && !rest && (
+        <Card tone="soft">
+          <Txt>Connect a Solana wallet before finishing: your position is recorded to it.</Txt>
+          <Button title="Connect wallet" icon="wallet" onPress={() => router.push('/profile')} />
+        </Card>
       )}
 
       {rest ? (
@@ -149,7 +157,7 @@ export default function TodayScreen() {
               onPress={() =>
                 run(async () => {
                   const result = await completeMilestone();
-                  return `Finished #${result.finish_rank}: ${result.points} points.`;
+                  return `Recorded on Solana: #${result.finish_rank}, ${result.points} points.`;
                 })
               }
             />
@@ -166,7 +174,7 @@ export default function TodayScreen() {
           onPress={() =>
             run(async () => {
               await startDemoWeek();
-              return 'Demo week started. Each day lasts 3 minutes.';
+              return 'Demo week funded on devnet. Each day lasts 3 minutes.';
             })
           }
         />

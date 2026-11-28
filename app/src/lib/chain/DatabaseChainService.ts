@@ -1,3 +1,4 @@
+import { linkWallet } from '../onchain';
 import { callFunction, supabase } from '../supabase';
 import type {
   ChainService,
@@ -9,10 +10,10 @@ import type {
 } from './ChainService';
 
 /**
- * Off-chain stand-in: Supabase holds the pledges and vouches, the database
- * enforces the rules, and the `settle-week` function pays out. No real money.
+ * Squad pledges and vouches are still off-chain: Supabase holds them and the
+ * `settle-week` function settles them, with no money moving. The wallet is real.
  */
-export class MockChainService implements ChainService {
+export class DatabaseChainService implements ChainService {
   private async userId(): Promise<string> {
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw new Error('not_authenticated');
@@ -26,14 +27,7 @@ export class MockChainService implements ChainService {
   }
 
   async connect() {
-    const userId = await this.userId();
-    const address = `MOCK${userId.replace(/-/g, '')}`;
-    const { error } = await supabase
-      .from('profiles')
-      .update({ wallet_address: address })
-      .eq('id', userId);
-    if (error) throw new Error(error.message);
-    return address;
+    return linkWallet(await this.userId());
   }
 
   createSquad(input: NewSquad) {
@@ -79,7 +73,7 @@ export class MockChainService implements ChainService {
   }
 
   async claim(squadId: string, week: number) {
-    // The mock pays out at settlement, so claiming only reports the amount.
+    // Squad payouts are recorded at settlement, so claiming only reports the amount.
     const userId = await this.userId();
     const [pledges, vouches] = await Promise.all([
       supabase.from('pledges').select('payout').match({ squad_id: squadId, week, user_id: userId }),

@@ -18,6 +18,13 @@ export function timeLeft(ms: number): string {
 }
 
 const MESSAGES: Record<string, string> = {
+  wallet_required: 'Connect your Solana wallet first (Profile tab).',
+  no_wallet_found: 'No wallet found. Install the Phantom extension and set it to devnet.',
+  bad_signature: 'The wallet signature did not match.',
+  wallet_in_use: 'That wallet is already linked to another account.',
+  solana_failed: 'Solana devnet did not accept it. Try again.',
+  chain_clock_behind: 'The day only just changed on Solana. Try again in a few seconds.',
+  transaction_not_confirmed: 'Devnet is slow. Check again in a moment.',
   elevenlabs_failed: 'The voice service refused the request. Check the ElevenLabs account.',
   rest_day: 'Today is the rest day. No milestone.',
   already_done: 'You have already done this one today.',

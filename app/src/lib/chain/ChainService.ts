@@ -63,7 +63,7 @@ export interface ChainService {
   joinSquad(inviteCode: string): Promise<Squad>;
   pledge(squadId: string): Promise<void>;
   vouch(squadId: string, memberId: string, amount: number): Promise<void>;
-  /** Publishes this week's totals (a no-op write in the mock) and returns them. */
+  /** Publishes this week's totals (the database copy needs no write) and returns them. */
   reportProgress(squadId: string): Promise<MemberProgress[]>;
   settleWeek(squadId: string, week: number): Promise<SettlementSummary>;
   /** The caller's total payout for a settled week. */

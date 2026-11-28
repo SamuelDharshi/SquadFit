@@ -23,6 +23,9 @@ export interface SeasonWeek {
   effort_scale: number;
   prize_amount: number;
   settled_at: string | null;
+  chain_address: string | null;
+  start_tx: string | null;
+  settle_tx: string | null;
 }
 
 export interface BoardRow {
@@ -129,9 +132,6 @@ export const finishExercise = (position: number, proof: Record<string, unknown>)
 export const completeMilestone = async () =>
   (await callFunction<{ completion: Completion }>('complete-milestone', {})).completion;
 
-export const startDemoWeek = () =>
-  rpc<SeasonWeek>('start_demo_week', { p_day_seconds: 180, p_effort_scale: 0.05 });
-
 export type BoardTab = 'today' | 'week' | 'all';
 
 export async function loadBoard(tab: BoardTab): Promise<{ week: SeasonWeek; rows: BoardRow[] }> {
@@ -150,6 +150,7 @@ export interface Winner {
   display_name: string;
   amount: number;
   claimed: boolean;
+  claim_tx: string | null;
 }
 
 export async function loadResults() {
@@ -160,11 +161,6 @@ export async function loadResults() {
   ]);
   return { week, board, winners };
 }
-
-export const settleSeasonWeek = (weekId: number) =>
-  rpc('settle_season_week', { p_week_id: weekId });
-
-export const claimPrize = (weekId: number) => rpc('claim_prize', { p_week_id: weekId });
 
 /** Calls `onChange` whenever anyone finishes a milestone or a week is settled. */
 export function useSeasonRealtime(onChange: () => void) {

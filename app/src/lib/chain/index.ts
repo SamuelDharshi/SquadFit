@@ -1,7 +1,7 @@
 import type { ChainService } from './ChainService';
-import { MockChainService } from './MockChainService';
+import { DatabaseChainService } from './DatabaseChainService';
 
 export * from './ChainService';
 
-/** Swap this for SolanaChainService once the on-chain program exists. */
-export const chain: ChainService = new MockChainService();
+/** Squad money moves to Solana once the squad program exists. */
+export const chain: ChainService = new DatabaseChainService();
