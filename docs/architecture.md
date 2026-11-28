@@ -1,33 +1,32 @@
 # Architecture
 
 ```
- Android phone (Expo dev build)
- ┌───────────────────────────────────────────────┐
- │ Screens ──► ChainService ──► MockChainService │      later: SolanaChainService
- │ Health Connect sync (on open, background)     │             ──► Anchor program
- │ Coach: ElevenLabs session + client tools      │
- └───────┬──────────────────────────────┬────────┘
-         │ Auth, RPC, Realtime          │ WebRTC audio
-         ▼                              ▼
- Supabase                           ElevenLabs agent
- ┌───────────────────────────────┐        ▲
- │ Postgres + Row Level Security │        │ token, text-to-speech
- │ SQL functions: create/join,   │        │
- │   pledge, vouch, settle apply │        │
- │ Edge functions:               │────────┘
- │   sync-activity               │
- │   weekly-progress             │
- │   settle-week ─ settlement.ts │
- │   coach-tools                 │
- │   import-plan ────────────────┼──────► Firecrawl
- └───────────────────────────────┘
+ Expo app (Android and web)
+ +-------------------------------------------------+
+ | screens ---> lib/team.ts                        |
+ | camera page: pose model on the device           |
+ | Health Connect: runs and steps                  |
+ | wallet: Mobile Wallet Adapter / window.phantom  |
+ +--------+----------------------------+-----------+
+          | auth, SQL, realtime        | signed transactions
+          v                            v
+ Supabase                        Solana devnet
+ +-----------------------+       +-----------------------------+
+ | Postgres + RLS        |       | teams program               |
+ | schedule, teams,      |       |  Week, Season, Team,        |
+ | mirror of results     |       |  TeamWeek                   |
+ | edge functions        |------>|  vaults and prize treasury  |
+ |  team                 | oracle+-----------------------------+
+ |  complete-milestone   |
+ |  wallet, badge        |------> ElevenLabs (voice)
+ |  coach-tools          |
+ |  import-plan          |------> Firecrawl (plans)
+ +-----------------------+
 ```
 
 ## Rules of the design
 
-- API keys live only in edge function secrets.
-- Members cannot write pledges, vouches, streaks or settlements directly. SQL functions enforce
-  the rules, and only the service role can apply a settlement.
-- Settlement is computed by a pure module and applied in one transaction, once per squad and week.
-- Squad-mates see names and weekly totals, never each other's body measurements or daily rows.
-- The leaderboard listens to a content-free `squad_pings` row, then refetches totals.
+- Secret keys live only in edge function secrets.
+- The database decides whether the exercises count; the program decides order, points and money.
+- Members sign their own deposits and claims. The server pays the fees.
+- Anything on a screen that matters can be checked on Solana Explorer.

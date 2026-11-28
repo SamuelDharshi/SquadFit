@@ -1,376 +1,417 @@
 <p align="center">
-  <img src="app/public/favicon.svg" width="96" alt="SquadFit logo">
+  <img src="app/public/favicon.svg" width="110" alt="SquadFit logo">
 </p>
 
 <h1 align="center">SquadFit</h1>
 
 <p align="center"><b>Show up or pay up.</b><br>
-A daily fitness race and squad accountability app. Prizes, pledges and vouches are held and paid by Solana programs.</p>
+A team fitness challenge: friends put up 2 USDC, race a daily workout with camera-counted reps,<br>
+and a Solana program pays the winners.</p>
 
 <p align="center">
-  <img src="docs/screenshots/landing.png" width="820" alt="SquadFit landing page">
+  <a href="https://squadfit.luffyy.tech"><b>squadfit.luffyy.tech</b></a> &nbsp;·&nbsp;
+  <a href="https://squadfit-ten.vercel.app"><b>mirror</b></a> &nbsp;·&nbsp;
+  <a href="https://squadfit-ten.vercel.app/app"><b>open the app</b></a> &nbsp;·&nbsp;
+  <a href="https://squadfit-ten.vercel.app/pitch"><b>pitch deck</b></a> &nbsp;·&nbsp;
+  <a href="FEEDBACK.md"><b>sponsor feedback</b></a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/sign-in.png" width="200" alt="Sign in">
-  <img src="docs/screenshots/home.png" width="200" alt="Home">
-  <img src="docs/screenshots/squad.png" width="200" alt="Squad leaderboard">
-  <img src="docs/screenshots/body.png" width="200" alt="Body stats">
+  <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white">
+  <img alt="React Native" src="https://img.shields.io/badge/React%20Native-0.88-20232a?logo=react">
+  <img alt="Solana devnet" src="https://img.shields.io/badge/Solana-devnet-14f195?logo=solana&logoColor=black">
+  <img alt="Anchor 1.2" src="https://img.shields.io/badge/Anchor-1.2-512da8">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Functions-3ecf8e?logo=supabase&logoColor=white">
+  <img alt="ElevenLabs" src="https://img.shields.io/badge/ElevenLabs-voice%20coach-111111">
 </p>
 
 <p align="center">
-  <a href="docs/demo/squadfit-demo.webm"><b>Demo video</b></a> &nbsp;·&nbsp;
-  <a href="docs/SquadFit-pitch.pdf"><b>Pitch deck</b></a> &nbsp;·&nbsp;
-  <a href="docs/dapp-store.md"><b>dApp Store notes</b></a>
+  <img src="docs/screenshots/landing.png" width="840" alt="SquadFit landing page">
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/team.png" width="200" alt="Team: pot and what the winner gets">
+  <img src="docs/screenshots/today.png" width="200" alt="Today">
+  <img src="docs/screenshots/ranks.png" width="200" alt="Global team scoreboard">
+  <img src="docs/screenshots/results.png" width="200" alt="Results and prizes">
+</p>
+
+> **Devnet only.** The USDC is a test token handed out by a faucet inside the app. It has no value
+> and no real money moves.
 
 ---
 
 ## Contents
 
-- [The idea](#the-idea)
-- [Proof it runs](#proof-it-runs)
-- [How it works](#how-it-works)
-- [Sequence diagram](#sequence-diagram)
-- [How to use the app](#how-to-use-the-app)
-- [Architecture](#architecture)
-- [The Solana programs](#the-solana-programs)
-- [Sponsor technology](#sponsor-technology)
-- [Run it yourself](#run-it-yourself)
+1. [The idea](#the-idea)
+2. [The rules](#the-rules)
+3. [How it works, in pictures](#how-it-works-in-pictures)
+4. [Sequence diagrams](#sequence-diagrams)
+5. [How to use the app](#how-to-use-the-app)
+6. [Built with Expo](#built-with-expo)
+7. [Counting reps with the camera](#counting-reps-with-the-camera)
+8. [The voice coach (ElevenLabs)](#the-voice-coach-elevenlabs)
+9. [Architecture](#architecture)
+10. [The Solana program](#the-solana-program)
+11. [Proof on devnet](#proof-on-devnet)
+12. [Run it yourself](#run-it-yourself)
+13. [What works and what does not](#what-works-and-what-does-not)
 
 ## The idea
 
-Most people drop a fitness app within weeks, because nothing happens when they skip a day. Nobody
-is watching and nothing is at stake.
+Every friend group has said "we'll all get fit". It lasts about a week. Fitness apps count your
+steps, but nobody notices when you stop, and stopping costs nothing.
 
-SquadFit adds two kinds of pressure:
+SquadFit gives you two reasons to show up:
 
-**1. A race against everyone.** Every day all users get the *same* five exercises. The first five
-people in the whole app to finish them score 5, 4, 3, 2 and 1 points. On Saturday the top scorer of
-the week claims 20 test USDC from a vault on Solana.
+- **Your team is watching.** Five to eight friends do the same five exercises every day, and the
+  order you finish in is public.
+- **There is a pot.** Everyone puts in 2 USDC. The best of your team takes it with a bonus, and the
+  best team of all wins for every member.
 
-**2. A promise to your friends.** In a squad of up to eight, everyone commits to a weekly step or
-workout goal with a pledge. A friend can *vouch* for you by putting a stake behind you. Miss the
-goal and your pledge, plus half of their stake, goes to the people who did the work.
+**Why a blockchain?** A leaderboard in an ordinary database can be edited by whoever runs it. Here a
+Solana program holds the deposits, decides who finished in which order, keeps the points and pays
+the winners. Anyone can check each step on Solana Explorer.
 
-### Why put it on a blockchain?
+**Who it is for:** students and friend groups who already share gym plans in a group chat.
 
-A leaderboard in a normal database can be edited by whoever runs it. Here the **program** assigns the
-finish order and points, keeps the list of leaders, holds the prize and pays only the winner. Squad
-pledges and vouches sit in a program vault until the week is settled. Anyone can check each step on
-Solana Explorer.
-
-### Who it is for
-
-University students and friend groups who already share gym or running plans in a group chat:
-roommates chasing 50,000 steps, a first-year learning to train, a club captain keeping members active.
-
-### Features
-
-| Feature | What you get |
-| --- | --- |
-| Daily five | A new set of five exercises, Sunday to Friday |
-| Global ranks | Today, this week and all time, updating live |
-| Weekly prize | 20 test USDC, claimed by the winner's own wallet |
-| Squads | Invite by code, link or QR; weekly goal, pledges and vouching |
-| Step sync | Android Health Connect; manual workout log as fallback |
-| Voice coach | An ElevenLabs agent that knows your numbers |
-| Plan import | Paste a workout link, get a structured plan (Firecrawl) |
-| Body stats | BMI, healthy weight range, water, distance and calories |
-| Streaks | Kept on-chain: grows when you hit your squad goal, resets when you miss |
-| Badge | A soulbound Token-2022 NFT for a 4-week streak |
-
-## Proof it runs
+## The rules
 
 | | |
 | --- | --- |
-| Daily race program | [`FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W`](https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet) |
-| Test USDC mint | [`HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY`](https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet) |
-| 20 USDC locked in the prize vault | [transaction](https://explorer.solana.com/tx/3abJqMN9WtAknAahnZmTiuhfH4jkcpp3acnuBHXfYJH4BRtqif96uq8iby2ZfYkdEjRz8L22UnTzTLpXHa9hoq2d?cluster=devnet) |
-| First finisher recorded | [transaction](https://explorer.solana.com/tx/31fpx1P5Cjrj4bfxWKrtYws2Bsy5iBFHM1ZgB2BBUPso5eNXSsYuUA62kK8oRCFKbB5vpPESGthhMVb8SjrXG3yt?cluster=devnet) |
-| Race week settled | [transaction](https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet) |
-| Race prize claimed | [transaction](https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet) |
+| Team | 5 to 8 members, unique name |
+| Deposit | 2 USDC each, before the week starts (Sunday 00:00 IST) |
+| Race | Sunday to Friday, five exercises a day. Saturday is rest and results |
+| Daily points | First five in your team to finish: **5, 4, 3, 2, 1**. Others: 0 |
+| Streak | Finish all six days: **+2** |
+| Comeback | Last week's lowest scorer: **+1** on their first finish |
+| Team prize | Top scorer takes the pot **+ 20 USDC**. Ties split |
+| Global prize | Best team by average points per depositing member: **50 USDC for each** |
+| Too few | Under 5 deposits: the team sits out and is refunded |
+| Seasons | 4 weeks. Most weekly wins: **100 USDC each** and a non-transferable badge |
+| Claims | Never expire |
 
-**A squad week, where one member hit the goal and one missed** (2.5 USDC redistributed):
+A team of 5 means a pot of 10, so the winner receives **30 USDC**; 6 members, **32**; 8, **36**.
 
-| | |
-| --- | --- |
-| Squads program | [`4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2`](https://explorer.solana.com/address/4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2?cluster=devnet) |
-| Pledge locked | [transaction](https://explorer.solana.com/tx/bdDMfFqH8ntR9x53YvV8766yy3nAJhGfeXNiKDYoJzbzfvpVispY7ujzjji2vRwC4iR7Jp2GVi4Rhj4RvENYxSV?cluster=devnet) |
-| Vouch placed | [transaction](https://explorer.solana.com/tx/5qLrE5vbuyFe52UPNvaYFzY88rnDt6QRkDjQwZQ1m9jMJXhxgWPfUGCfCreRB2aUr3c9C16CFWANC3aGucHJkXj?cluster=devnet) |
-| Squad week settled | [transaction](https://explorer.solana.com/tx/2o7T7E542EfgmfZ6dcp4E5wk8QjoQyLtzQffenoGtWtewBWgeuceGvNBU89AupsuxcKzmxk6GM93NLmFPYdcSJD?cluster=devnet) |
-| Winner claimed 5 USDC | [transaction](https://explorer.solana.com/tx/3DFTuvTcPU5AL5g1TqV8WnvdcnrET1WC86DYKZiN4wM6yVeazNGgfGymYptz1stKJN9zWTFQqqkmQqRpvqYqn5Gj?cluster=devnet) |
-
-**The 4-week badge**, minted after a wallet hit its squad goal four weeks running (1-minute weeks):
-[mint transaction](https://explorer.solana.com/tx/25ML9cM4oTQY4pmt2hFvmV3mf3jbUoshrAdnxvzBzS6mkhaofyRmrhrLFMWwUpzmJbKqjro1WMKnSoh6befudkYL?cluster=devnet) ·
-[token](https://explorer.solana.com/address/FQYTqMtGX1rXrfzZZT77imyjXthXx81pq7Bj9at8k1Qu?cluster=devnet).
-It uses Token-2022's non-transferable extension, one per wallet.
-
-## How it works
-
-### The whole app at a glance
-
-```
-                           +------------------+
-                           |     Sign in      |
-                           | email code/demo  |
-                           +--------+---------+
-                                    |
-                           +--------v---------+
-                           |  Profile + wallet|
-                           +--------+---------+
-                                    |
-     +-----------+-----------+------+------+-----------+
-     |           |           |             |           |
-+----v----+ +----v----+ +----v----+  +-----v----+ +----v----+
-|  HOME   | |  TODAY  | | SQUADS  |  |  RANKS   | | PROFILE |
-| steps   | | the     | | create  |  | today    | | wallet  |
-| squads  | | daily   | | join    |  | week     | | details |
-| body    | | five    | | pledge  |  | all time | |         |
-+----+----+ +----+----+ +----+----+  +-----+----+ +---------+
-     |           |           |             |
-+----v----+ +----v----+ +----v----+  +-----v----+
-|  Coach  | |Exercise | | Settle  |  | Results  |
-| + plans | | player  | |  week   |  | + claim  |
-+---------+ +---------+ +---------+  +----------+
-```
+## How it works, in pictures
 
 ### The week
 
 ```
-  SUN      MON       TUE       WED       THU       FRI      SAT
-+------+ +-------+ +-------+ +-------+ +-------+ +-------+ +----------+
-|Cardio| |Calis- | | Jump  | |Cardio | |Calis- | | Mixed | |   REST   |
-|      | |thenics| | day   | |       | |thenics| |       | | settle & |
-| 5 ex | | 5 ex  | | 5 ex  | | 5 ex  | | 5 ex  | | 5 ex  | |  claim   |
-+--+---+ +---+---+ +---+---+ +---+---+ +---+---+ +---+---+ +----+-----+
-   |         |         |         |         |         |          |
-   +---------+---------+----+----+---------+---------+          |
-                            |                                   |
-              points add up (max 30 a week) ------------------->+
+   before        SUN      MON      TUE      WED      THU      FRI        SAT
+ +---------+  +------+ +------+ +------+ +------+ +------+ +------+  +-----------+
+ | form a  |  |Cardio| |Calis-| | Jump | |Cardio| |Calis-| |Mixed |  | rest      |
+ | team    |->|      | |then- | | day  | |      | |then- | |      |->| settle    |
+ | deposit |  | five | | ics  | | five | | five | | ics  | | five |  | claim     |
+ +---------+  +------+ +------+ +------+ +------+ +------+ +------+  | deposit   |
+      ^                                                              | next week |
+      |                                                              +-----+-----+
+      +--------------------- the next week opens by itself ----------------+
 ```
 
-### Finishing a daily milestone
+### One day, from your side
 
 ```
-  [1]        [2]        [3]        [4]        [5]
-  Run   ->   Jog   ->  Jacks ->   Squats ->  Plank
-   |          |          |           |          |
-   +----------+----------+-----+-----+----------+
-                               |
-                   one timer at a time, and the
-                   server checks the minimum time
-                               |
-                      +--------v---------+
-                      |  All 5 checked?  |--- no ---> keep going
-                      +--------+---------+
-                               | yes
-                      +--------v---------+
-                      |  Oracle tells    |
-                      |  the program     |
-                      +--------+---------+
-                               |
-                 +-------------v--------------+
-                 |  Program assigns position  |
-                 |  1st=5  2nd=4  3rd=3       |
-                 |  4th=2  5th=1  6th+=0      |
-                 +----------------------------+
+   +--------+    +--------+    +--------+    +--------+    +--------+
+   | 1 run  |--->| 2 jog  |--->|3 jacks |--->|4 squats|--->|5 plank |
+   | Health |    | Health |    | camera |    | camera |    | timer  |
+   | Connect|    | Connect|    | counts |    | counts |    |        |
+   +--------+    +--------+    +--------+    +--------+    +---+----+
+                                                               |
+                                              all five accepted by the database?
+                                                               |  yes
+                                                               v
+                                                  +------------------------+
+                                                  | "Finish milestone"     |
+                                                  | program gives you your |
+                                                  | place: 5 4 3 2 1 or 0  |
+                                                  +------------------------+
 ```
 
-### Where the prize money goes
+### Where the money goes
 
 ```
-   Week opens                 Saturday                 Winner taps Claim
-        |                        |                             |
-  +-----v------+          +------v-------+            +--------v--------+
-  | 20 test    |          | settle_week  |            |  claim_prize    |
-  | USDC moves |          | freezes the  |            | signed by the   |
-  | into vault |          | winner list  |            | winner's wallet |
-  +-----+------+          +------+-------+            +--------+--------+
-        |                        |                             |
-   +----v------------------------v---+                         |
-   |        PRIZE VAULT (PDA)        |------ 20 USDC --------->+
-   |  only the program can spend it  |    (tie: split equally,
-   +---------------------------------+     nobody scored: refund)
+   you          you          you          you          you
+  2 USDC       2 USDC       2 USDC       2 USDC       2 USDC
+     \            \            |            /            /
+      +------------+-----------+-----------+------------+
+                               v
+                  +--------------------------+        +------------------------+
+                  |  TEAM VAULT (this week)  |<-------|   PRIZE TREASURY       |
+                  |        10 USDC           |  +20   |   pays bonus, global   |
+                  +------------+-------------+        |   and season prizes    |
+                               |                      +-----------+------------+
+                  Saturday     v                                  |
+                  +--------------------------+        best team   v
+                  |  top scorer claims 30    |        +------------------------+
+                  +--------------------------+        | 50 USDC to each member |
+                                                      +------------------------+
 ```
 
-### A squad week
+### The loop that brings you back
 
 ```
-        Goal: 50,000 steps         Pledge: 2 USDC each
-
-   Priya 52,000  HIT        Ravi 42,000  MISS
-   Arjun 61,000  HIT          ^
-   Meera 54,000  HIT          |  Priya vouched 1 USDC on Ravi
-                              |
-              Ravi's pledge 2.0  +  half of Priya's vouch 0.5
-                              |
-                        POOL = 2.5 USDC
-                        /             \
-              80% to those          20% to people who
-              who hit goal          vouched for them
+        +------------+      +------------+      +------------+      +------------+
+        |  WEEK 1    |      |  WEEK 2    |      |  WEEK 3    |      |  WEEK 4    |
+        |  base      |----->|  +10%      |----->|  +20%      |----->| challenge  |
+        |  15 push   |      |  17 push   |      |  18 push   |      | 20 push    |
+        |  20 squats |      |  22 squats |      |  24 squats |      | 26 squats  |
+        +------------+      +------------+      +------------+      +-----+------+
+                                                                          |
+                     +----------------------------------------------------+
+                     v
+          +----------------------+
+          | SEASON CHAMPION      |  100 USDC each + badge
+          | most weekly wins     |  then season 2 begins
+          +----------------------+
 ```
 
-## Sequence diagram
+### The app's screens
+
+```
+                              +------------------+
+                              |     Sign in      |
+                              +--------+---------+
+                                       |
+        +-----------+-----------+------+------+------------+
+        |           |           |             |            |
+   +----v----+ +----v----+ +----v----+  +-----v----+  +----v----+
+   |  HOME   | |  TODAY  | |  TEAM   |  |  RANKS   |  | PROFILE |
+   | steps   | | five    | | create  |  | week     |  | wallet  |
+   | points  | | points  | | join    |  | all time |  | details |
+   | body    | | left    | | deposit |  | explorer |  |         |
+   +----+----+ +----+----+ +----+----+  +-----+----+  +---------+
+        |           |           |             |
+   +----v----+ +----v----+ +----v----+  +-----v----+
+   |  Coach  | |Exercise | | Invite  |  | Results  |
+   | + plans | | player  | | by QR   |  | + claim  |
+   +---------+ +---------+ +---------+  +----------+
+```
+
+## Sequence diagrams
+
+### Depositing
 
 ```mermaid
 sequenceDiagram
-    actor P as Player
+    actor M as Member
+    participant A as App
+    participant F as Supabase function
+    participant W as Wallet
+    participant P as Teams program
+
+    M->>A: Deposit 2 USDC
+    A->>F: prepare_deposit
+    F-->>A: Transaction (server pays the fee)
+    A->>W: Please sign
+    W-->>A: Signed
+    A->>P: deposit_stake
+    P-->>P: USDC into the team vault
+    A->>F: confirm_deposit
+    F-->>A: Pot updates for everyone
+```
+
+### A day, then Saturday
+
+```mermaid
+sequenceDiagram
+    actor M as Member
     participant A as App
     participant S as Supabase
-    participant C as Solana program
-    participant W as Wallet
+    participant P as Teams program
 
-    P->>A: Connect wallet
-    A->>W: Sign link message
-    W-->>A: Signature
-    A->>S: Verify and save wallet
-
-    loop Five exercises
-        P->>A: Start and finish
-        A->>S: Check timing
+    loop five exercises
+        M->>A: do the exercise
+        A->>S: check timer, camera count or run
     end
-
-    P->>A: Finish milestone
+    M->>A: Finish milestone
     A->>S: complete-milestone
-    S->>C: complete_milestone (oracle signs)
-    C-->>S: Position and points
-    S-->>A: Leaderboard updates
+    S->>P: complete_milestone (oracle signs)
+    P-->>S: place and points
 
-    Note over P,C: Rest day
-    P->>A: Settle the week
-    A->>S: settle
-    S->>C: settle_week
-    P->>A: Claim prize
-    A->>W: Sign claim
-    W-->>A: Signed transaction
-    A->>C: claim_prize
-    C-->>W: 20 test USDC
+    Note over M,P: Saturday
+    M->>A: Settle
+    A->>S: settle_global
+    S->>P: settle_team_week, settle_global_week
+    M->>A: Claim
+    A->>P: claim_team / claim_grand (member signs)
+    P-->>M: test USDC
 ```
 
 ## How to use the app
 
-### 1. Sign in
-Enter your email and the 6-digit code. On a demo setup, tap one of the demo accounts instead.
+### 1. Open it
+Go to [squadfit.luffyy.tech](https://squadfit.luffyy.tech) (or the
+[mirror](https://squadfit-ten.vercel.app)) and tap **Open app**.
 
-### 2. Connect your wallet
-1. Install Phantom or Solflare and switch it to **devnet** (in Phantom: Settings, Developer Settings,
-   Testnet Mode).
-2. Open **Profile → Wallet** and tap **Connect wallet**.
-3. Approve the signature. It is free and moves nothing; the server pays transaction fees.
+- **Just looking?** Tap **Sign in as Aanya** (a test member of the team *Night Owls*).
+- **Playing properly?** Enter your email and the 6-digit code.
 
-### 3. Do the daily five
-1. Open **Today**.
-2. Tap an exercise.
-3. **Timed hold or run:** tap **Start timer**, keep the app open, then tap **Done**.
-4. **Reps:** tap **Start**, tap **Count one rep** until the target, then **Done**.
-5. After all five, tap **Finish milestone**. Your position is written to Solana.
+### 2. Connect a wallet
+1. Install [Phantom](https://phantom.com) or [Solflare](https://solflare.com).
+2. Switch it to **devnet** (Phantom: Settings → Developer Settings → Testnet Mode).
+3. In the app: **Profile → Wallet → Connect wallet**, and approve the signature. It is free.
 
-### 4. Check the ranks
-**Ranks** has **Today**, **This week** and **All time**. Tap the arrow beside a name to open that
-transaction on Solana Explorer.
+You do not need any SOL: the server pays transaction fees.
 
-### 5. Settle and claim
-On the rest day open **Weekly results**, tap **Settle the week**, and if you won, **Claim**.
+### 3. Get a team
+**Team** tab → create one with a unique name, or type a team name or code and **Join**. Invite
+friends from **Members** (QR, code or link). Teams change only between weeks.
 
-### 6. Squads
-1. Connect your wallet first, then **Squads → Create a squad**: name, goal type, target, pledge
-   (1 to 10 USDC) and week length.
-2. Invite friends from the **Invite** tab (QR, code or link).
-3. Tap **Get test USDC** once.
-4. In the **Week** tab, tap **Pledge** and approve it in your wallet.
-5. In the **Board** tab, pick an amount (up to 5 USDC) and **Vouch** for a friend who has pledged.
-6. After the deadline, tap **Settle week**, then **Claim** what the week owes you.
+### 4. Deposit
+1. **Get test USDC** (the built-in faucet gives you 2).
+2. **Deposit 2 USDC for week N** and approve it in your wallet.
 
-### 7. Badge
-After four weekly goals in a row, open **Profile → Wallet** and tap **Mint badge**.
+Deposits close when the week starts. A team needs five deposits to race.
 
-### 8. Coach and plans
-Tap **Talk to coach** on Home. To import a plan, choose **Import a plan from a link** and paste the
-address of a workout page.
+### 5. Race
+Open **Today** and tap an exercise.
+
+| Exercise | What you do |
+| --- | --- |
+| Reps | **Start camera**, put the phone where it sees your whole body, do the reps, **Done** |
+| Plank | **Start timer** and keep the app open to the end |
+| Run or jog | Record it with any Health Connect app, then **Check Health Connect** (Android) |
+| Skips, skater hops | Count them yourself, at least 2 seconds each |
+
+After all five, tap **Finish milestone**. Your place is written to Solana.
+
+### 6. Saturday
+Open **Results and prizes** → **Settle my team**, then **Settle all teams**, then **Claim**. Remember
+to deposit for the next week.
+
+### 7. Season
+After four weeks the champion team's members can claim and **Mint champion badge**.
+
+## Built with Expo
+
+SquadFit is one [Expo](https://expo.dev) (SDK 58, React Native 0.88) codebase for Android and web.
+
+| Expo piece | Used for |
+| --- | --- |
+| `expo-router` | File-based screens in [`app/app/`](app/app) |
+| Development build (`expo-dev-client`) | Native modules that Expo Go does not include |
+| `expo-camera` | Camera permission and QR scanning |
+| `expo-notifications` | Coach check-in and the Saturday deposit reminder |
+| `expo-audio`, `expo-file-system` | Playing the coach's speech |
+| `expo-background-task` | Background step sync |
+| Web export | The same app at `/app` on Vercel |
+| Config plugin | [`with-ninja-path.js`](app/plugins/with-ninja-path.js), a Windows long-path build fix |
+
+<p>
+  <img src="docs/screenshots/sign-in.png" width="200" alt="Sign in screen">
+  <img src="docs/screenshots/home.png" width="200" alt="Home screen">
+</p>
+
+## Counting reps with the camera
+
+```
+  front camera --> pose model (on your device) --> 33 joint positions --> rep counter --> "7 of 20"
+                        MediaPipe                    never the video         plain code
+```
+
+A rep counts only when you reach the working position **and come back**, each held for two frames.
+For squats that is the knee angle; for push-ups, the elbow. Squats, lunges, push-ups, dips, sit-ups,
+leg raises, jumping jacks, burpees, high knees, mountain climbers and more are counted this way
+([`reps.ts`](app/src/lib/reps.ts)), and the database rejects those exercises without a camera proof.
+
+It raises the cost of cheating but does not remove it: the counting runs on your own phone, so a
+tampered app could lie. The angle limits are tested with synthetic joint positions and still need
+tuning on real bodies.
+
+## The voice coach (ElevenLabs)
+
+| Feature | How |
+| --- | --- |
+| Talk to the coach | An ElevenLabs conversational agent. It calls tools in the app for your real numbers, so it does not invent them |
+| "Coach, read it out" | Text-to-speech (`eleven_flash_v2_5`) reads the current exercise from the schedule |
+| Saturday reminder | "Deposit for week 3 to stay in the race." |
+| Daily check-in | A notification that opens the coach and speaks your standing |
+
+API keys stay in Supabase function secrets; the app only receives a short-lived conversation token
+([`coach-tools`](supabase/functions/coach-tools/index.ts),
+[`setup-elevenlabs.mjs`](web/setup-elevenlabs.mjs)). Functions only voice sentences they build
+themselves, so nobody can use them to speak arbitrary text.
+
+**Current state:** conversation tokens are issued, but text-to-speech requests are being refused for
+our free ElevenLabs account, so spoken audio does not play at the moment. The agent's prompt also
+still describes the earlier squad rules.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  U([Player]) --> APP[Expo app: web and Android]
+  U([Member]) --> APP[Expo app<br/>Android and web]
   APP -- signs --> W[Phantom / Solflare]
+  APP --> CAM[Camera + pose model]
   APP --> HC[Health Connect]
 
   subgraph SB[Supabase]
-    DB[(Postgres + RLS)]
+    DB[(Postgres + RLS<br/>schedule, teams, mirror)]
     FN[Edge functions]
     RT[Realtime]
   end
 
   subgraph SOL[Solana devnet]
-    P[[SquadFit program]]
-    V[(Prize vault)]
+    P[[Teams program]]
+    V[(Team vaults)]
+    T[(Prize treasury)]
   end
 
   APP --> DB
   APP --> FN
   RT --> APP
-  FN --> P
-  APP -- claim_prize --> P
+  FN -- oracle --> P
+  APP -- member signs --> P
   P --> V
+  P --> T
   FN --> EL[ElevenLabs]
   FN --> FC[Firecrawl]
 ```
 
-### What is trusted and what is not
-
 ```
-  TRUSTED (server)                 DECIDED BY THE PROGRAMS
-  ------------------------         ----------------------
-  "this player finished"           finish order and points
-  weekly step totals               weekly leaders
-  who may join a squad             custody of every stake
-                                   the 80/20 split and payouts
-                                   streaks
+  TRUSTED (our server)                 DECIDED BY THE PROGRAM
+  --------------------------------     ------------------------------------
+  "this member did the five"           finish order and points
+  who may be added to a team           streak and comeback bonuses
+                                       who won, ties, and every payout
+                                       when a week can be settled
 ```
 
-## The Solana programs
+Supabase mirrors results so screens load fast. The chain is the source of truth.
 
-Both are written with Anchor, in [`program/`](program/programs).
+## The Solana program
 
-### Daily race ([`squadfit`](program/programs/squadfit/src/lib.rs))
+Anchor, in [`program/programs/teams`](program/programs/teams/src/lib.rs).
 
 | Instruction | Who | What |
 | --- | --- | --- |
-| `start_week` | Week admin | Creates the week and locks the prize in a vault |
-| `complete_milestone` | Oracle | Assigns finish rank and points; once per player per day |
-| `settle_week` | Anyone, on the rest day | Freezes the winners |
-| `claim_prize` | Winner | Moves their share from the vault |
-| `reclaim_prize` | Week admin | Refund if nobody scored |
+| `initialize` | Admin, once | Records the oracle and opens the treasury |
+| `start_first_week` | Admin | Opens a run of weeks |
+| `start_week` | **Anyone**, after the rest day begins | Opens the next week |
+| `create_team`, `join_team`, `leave_team` | Admin (member co-signs to join) | Membership, frozen while racing |
+| `deposit_stake` | Member | 2 USDC into the team's weekly vault |
+| `complete_milestone` | Oracle | Assigns 5/4/3/2/1/0, streak and comeback points |
+| `settle_team_week` | Anyone | Winners, bonus, refunds, season standings |
+| `settle_global_week` | Anyone | Records the best team |
+| `settle_season` | Anyone, after four weeks | Records the champion |
+| `claim_team`, `claim_grand`, `claim_season` | Member | Pays out |
 
-### Squads ([`squads`](program/programs/squads/src/lib.rs))
+Team averages are compared as fractions, so there is no rounding and no advantage to size.
 
-| Instruction | Who | What |
-| --- | --- | --- |
-| `create_squad` | Squad authority | Sets the goal and pledge, opens the vault |
-| `join_squad` | Member and authority | Adds a member (at most 8) and their streak record |
-| `pledge` | Member | Locks the weekly pledge |
-| `vouch` | Member | Stakes behind another member; no self or reciprocal vouching |
-| `report_progress` | Oracle, after the deadline | Records a member's total |
-| `settle_squad_week` | Anyone, after the deadline | Splits the pool and updates streaks |
-| `claim_squad` | Member | Takes what the week owes them |
+## Proof on devnet
 
-If the oracle never reports, everyone is refunded after three days.
+| | |
+| --- | --- |
+| Teams program | [`4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo`](https://explorer.solana.com/address/4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo?cluster=devnet) |
+| Prize treasury | [`5VPXt1scRrfPBBwMYHJjutEXWgb5kP4kemvamqitXQAF`](https://explorer.solana.com/address/5VPXt1scRrfPBBwMYHJjutEXWgb5kP4kemvamqitXQAF?cluster=devnet) |
+| Test USDC mint | [`HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY`](https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet) |
+| Week 1 deposit, Aanya | [transaction](https://explorer.solana.com/tx/4Y145mLha24WTiae71TPanqzLyJLF26vt2XwoQTENXyGX4urPDBnz2bvx1CXWSAwDoDdHYJV32jfBhTSopQ1RpoU?cluster=devnet) |
+| Week 1 deposit, Dev | [transaction](https://explorer.solana.com/tx/3n4gVisJns9fwtgVqu4dT9j9eGwFbjqo9gDJS1hx99F9C3CRvYQHJj2BLAfEofBDwfUrZRZn8GQWs2sDrnutPANe?cluster=devnet) |
+| Week 1 deposit, Isha | [transaction](https://explorer.solana.com/tx/3V8kcFytqkzXuvcVQ2GMNxNi4muUQw6hQWLendhhhwWtnjwkHvsT5N1T2tDhZpWPyFZXp6tcuUzfknJ3HHByfN74?cluster=devnet) |
 
-Tests cover the 5-4-3-2-1 order, double completion, tie splitting, early settlement and refunds for
-the race; and all-hit, one miss with a voucher, all-miss, the vouching rules, deadlines and the
-oracle grace period for squads.
-
-## Sponsor technology
-
-| | Used for | Code |
-| --- | --- | --- |
-| <img src="app/public/brands/solana.png" width="20"> Solana | Daily race, squad pledges and vouches, vaults, claims | [`program/`](program/programs), [`chain.ts`](supabase/functions/_shared/chain.ts), [`squad`](supabase/functions/squad/index.ts) |
-| <img src="app/public/brands/supabase.png" width="20"> Supabase | Auth, Postgres with row level security, edge functions, realtime | [`supabase/`](supabase/migrations) |
-| <img src="app/public/brands/elevenlabs.png" width="20"> ElevenLabs | Voice coach agent and spoken reminders | [`coach-tools`](supabase/functions/coach-tools/index.ts) |
-| <img src="app/public/brands/firecrawl.png" width="20"> Firecrawl | Import a workout plan from any link | [`import-plan`](supabase/functions/import-plan/index.ts) |
-| <img src="app/public/brands/expo.png" width="20"> Expo | Android development build and web | [`app/`](app/app) |
+Deposits have run on devnet. Finishing, settling, claiming and seasons pass the program's tests but
+have **not yet** been run on devnet.
 
 ## Run it yourself
 
@@ -391,37 +432,40 @@ cp .env.example .env          # project URL and publishable key
 npx expo start                # web: press w
 npx expo run:android          # development build, not Expo Go
 
-# Landing page at :3000 and app at :3000/app
+# Landing page at :3000 and the app at :3000/app
 cd .. && npm run web
 ```
 
-The server also needs `ORACLE_SECRET_KEY`, `TREASURY_SECRET_KEY` and `TEST_USDC_MINT` as secrets;
-see [`scripts/`](scripts). In Supabase, put `{{ .Token }}` in the Magic Link email template.
+**Program** (Linux or WSL):
 
-`supabase/seed.sql` creates demo accounts **with a password that is public here**. Load it only into
+```sh
+bash program/build.sh test
+solana program deploy program/out/teams.so --program-id <keypair> --url devnet
+node scripts/setup-teams.mjs    # initialise, fund the treasury and test wallets
+node scripts/e2e-teams.mjs      # a week with 3-minute days, about 28 minutes
+```
+
+**Website** (Vercel):
+
+```sh
+cd app && npx expo export --platform web && cd ..
+node web/build-vercel.mjs
+npx vercel deploy web/out --prod
+```
+
+`supabase/seed.sql` creates test accounts **with a password that is public here**. Load it only into
 a throwaway project.
 
-On Windows: a space in your user folder breaks the C++ link step (point `ANDROID_HOME` at a
+**On Windows:** a space in your user folder breaks the C++ link step (point `ANDROID_HOME` at a
 space-free junction), and paths over 260 characters need ninja 1.12+ via `NINJA_PATH`.
 
 ### Tests
 
 ```sh
-cd supabase && npm install && npm test        # rules, SQL and row level security
+cd supabase && npm install && npm test   # rules, SQL, security and the rep counter
 cd app && npm run typecheck
-bash program/build.sh test                    # Anchor program, in Linux or WSL
-node scripts/chain-demo.mjs                   # a whole prize week on devnet
+bash program/build.sh test               # LiteSVM program tests
 ```
-
-### Release APK
-
-```sh
-cd app && npx expo prebuild --platform android --clean
-cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
-```
-
-Sign with your own key; see [docs/dapp-store.md](docs/dapp-store.md). The pitch deck also runs
-animated at `/pitch` (arrow keys, `f` for full screen).
 
 ### Layout
 
@@ -429,23 +473,34 @@ animated at `/pitch` (arrow keys, `f` for full screen).
 | --- | --- |
 | `app/` | Expo app: screens in `app/app/`, logic in `app/src/` |
 | `supabase/` | Migrations, seed, edge functions, tests |
-| `program/` | Anchor program and its tests |
-| `scripts/` | Devnet setup and demo |
-| `landing/`, `web/` | Landing pages and the local server |
-| `docs/` | Notes, credits and screenshots |
+| `program/` | Anchor programs and tests (`teams` is current; `squadfit` and `squads` are earlier versions) |
+| `scripts/` | Devnet setup and the end-to-end week |
+| `landing/`, `web/` | Landing pages, local server and Vercel build |
+| `docs/` | Pitch, demo script, screenshots, Anchor reproduction and patch |
 
-## Status
+## What works and what does not
 
-- Devnet only. No real money.
-- The daily race, prizes, squad pledges, vouches, settlement and streaks are on-chain.
-- Runs are checked through Health Connect, planks by a timer, reps are self-reported.
-- Voice features need an ElevenLabs account with active access.
+| | State |
+| --- | --- |
+| Website and web app on Vercel | Live |
+| Teams, faucet, deposits on devnet | Working |
+| Weekly rollover, bonuses, seasons | Pass tests; not yet run end to end on devnet |
+| Camera rep counting | Works in the browser; not yet tuned on real reps or tried on a phone |
+| Voice | Speech is currently refused by ElevenLabs for our account |
+| Android release build | Not rebuilt since the team challenge |
+| Sharing results | Text only, no image yet |
+
+## Sponsor feedback
+
+While building we hit a real problem in Anchor: seeds it cannot describe either break the interface
+build or vanish silently. [FEEDBACK.md](FEEDBACK.md) has the reproduction, root cause, a tested
+patch and the related open pull requests.
 
 ## Timeline
 
 Development started on **26 November 2026**, the day before the event: the first off-chain app and
-backend. The Solana program, the daily race and the redesign followed during 27–29 November. Commit
-dates show when each part was written.
+backend. The Solana programs, the redesign and the team challenge followed during 27–29 November.
+Commit dates show when each part was written.
 
 ## Licence
 

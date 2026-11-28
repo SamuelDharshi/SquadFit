@@ -29,7 +29,7 @@ you can never update the app.
 5. Connect the publisher wallet. Every later update needs this same wallet.
 6. Add the app:
    - Name: `SquadFit` (max 25 characters)
-   - Short description: `Daily fitness race and squad stakes on Solana` (max 50)
+   - Short description: `Team fitness challenge with prizes on Solana` (max 50)
    - Package name: `xyz.squadfit.app` (must match exactly; cannot be changed)
    - Icon, banner, screenshots, website, support email, terms and privacy links
 7. Save and approve the transaction that mints the app NFT.
@@ -37,13 +37,14 @@ you can never update the app.
 
 ## Long description
 
-SquadFit puts something on the line for your weekly goal. Do the day's five exercises before others
-to score points, pledge test USDC on your step goal, and vouch for friends. Two Solana programs hold
-the stakes, assign the ranks and pay the winners. Devnet only: no real money.
+Form a team of 5 to 8, put in 2 USDC each and race five exercises a day. Your front camera counts
+the reps. A Solana program ranks the finishers and pays the winners every week. Devnet only: no real
+money.
 
 ## What's New (1.0.0)
 
-First release: daily race, squads with pledges and vouching, step sync, voice coach, plan import.
+First release: team challenge, camera rep counting, weekly and season prizes, voice coach, plan
+import.
 
 ## Before submitting for real
 
