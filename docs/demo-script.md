@@ -29,6 +29,5 @@ Say that this is a devnet app with faucet money. Never say it is cheat-proof.
 
 - Join a team and deposit before the week starts.
 - Practise the camera in the light and space you will use.
-- Only show settling and claiming if they have been run on devnet. Otherwise say they pass the
-  program's tests and have not been run live yet.
+- Settling and claiming have run on devnet: the links are on the "How it works" page.
 - Leave the voice out unless ElevenLabs speech is working again.

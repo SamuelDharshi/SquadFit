@@ -406,12 +406,16 @@ Team averages are compared as fractions, so there is no rounding and no advantag
 | Teams program | [`4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo`](https://explorer.solana.com/address/4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo?cluster=devnet) |
 | Prize treasury | [`5VPXt1scRrfPBBwMYHJjutEXWgb5kP4kemvamqitXQAF`](https://explorer.solana.com/address/5VPXt1scRrfPBBwMYHJjutEXWgb5kP4kemvamqitXQAF?cluster=devnet) |
 | Test USDC mint | [`HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY`](https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet) |
-| Week 1 deposit, Aanya | [transaction](https://explorer.solana.com/tx/4Y145mLha24WTiae71TPanqzLyJLF26vt2XwoQTENXyGX4urPDBnz2bvx1CXWSAwDoDdHYJV32jfBhTSopQ1RpoU?cluster=devnet) |
-| Week 1 deposit, Dev | [transaction](https://explorer.solana.com/tx/3n4gVisJns9fwtgVqu4dT9j9eGwFbjqo9gDJS1hx99F9C3CRvYQHJj2BLAfEofBDwfUrZRZn8GQWs2sDrnutPANe?cluster=devnet) |
-| Week 1 deposit, Isha | [transaction](https://explorer.solana.com/tx/3V8kcFytqkzXuvcVQ2GMNxNi4muUQw6hQWLendhhhwWtnjwkHvsT5N1T2tDhZpWPyFZXp6tcuUzfknJ3HHByfN74?cluster=devnet) |
+| Deposit of 2 USDC | [transaction](https://explorer.solana.com/tx/5NvJan3wqYX4XDekraiqK7FWJsXeFhcA9GfttvZGReEyRDz1ogCEMdooszW4G4J6cDgPf7rSBgWn22LrbrQycQhj?cluster=devnet) |
+| Team winner claims 30 USDC | [transaction](https://explorer.solana.com/tx/3nUwJWsyYmACojcN9Vy2H6wx4nhVwb6ZS7PMHA4hqp3JAphgg2S6fh3JM87YuPa9yWwtm8ZL5n37Xk7MqHz7VUbp?cluster=devnet) |
+| Second team’s winner claims 30 USDC | [transaction](https://explorer.solana.com/tx/3d6yH8jL4AwqLzikRiFEjGDfNYXwZmW9UeVyB2pXyVr6skWt25rFAcPyTDu9S5TtvtmwCsygFSt3vufGfLUouj7e?cluster=devnet) |
+| Best-team member claims 50 USDC | [transaction](https://explorer.solana.com/tx/o9D95zErnf3HWBYNu7ka1Y3hBZV8F7rhHkkz3LZp4Zj1quopGgxVuGML6ayRisYDsXuP6WhdBXAPuZkJuiYc4vP?cluster=devnet) |
+| Another member claims 50 USDC | [transaction](https://explorer.solana.com/tx/5pwcEQwV1f8xt8ZWXdwmMW9iQWgK7znbSMysfNQpuU5KY8oRBVJnE6fh6yuLPYjgAHMNySGRe8o1FP6dFVLajQi4?cluster=devnet) |
 
-Deposits have run on devnet. Finishing, settling, claiming and seasons pass the program's tests but
-have **not yet** been run on devnet.
+A whole week with 3-minute days has run on devnet
+([script](scripts/e2e-teams.mjs)): two teams of five deposited, raced six days, were settled and
+paid, then week 2 opened with harder exercises and the comeback point was awarded. The four-week
+season is covered by the program's tests but has not been run on devnet.
 
 ## Run it yourself
 
@@ -483,8 +487,8 @@ bash program/build.sh test               # LiteSVM program tests
 | | State |
 | --- | --- |
 | Website and web app on Vercel | Live |
-| Teams, faucet, deposits on devnet | Working |
-| Weekly rollover, bonuses, seasons | Pass tests; not yet run end to end on devnet |
+| Deposits, daily race, settlement, claims, week rollover on devnet | Working |
+| Four-week season and champion badge | Pass program tests; not run on devnet |
 | Camera rep counting | Works in the browser; not yet tuned on real reps or tried on a phone |
 | Voice | Speech is currently refused by ElevenLabs for our account |
 | Android release build | Not rebuilt since the team challenge |
