@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SquadFit pitch</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  html,body { height:100%; overflow:hidden; }
+  .stage { position:fixed; top:50%; left:50%; width:1280px; height:720px; transform-origin:center; }
+  .slide { position:absolute; inset:0; padding:70px 90px; display:flex; flex-direction:column; justify-content:center; opacity:0; visibility:hidden; transition:opacity .45s, visibility .45s; background:var(--black); overflow:hidden; }
+  .slide.on { opacity:1; visibility:visible; }
+  .slide h1 { font-size:128px; }
+  .slide h2 { font-size:56px; margin-bottom:34px; }
+  .kicker { font:700 18px var(--mono); color:var(--red); margin-bottom:14px; }
+  .big { font-size:28px; color:#d6d6dc; max-width:760px; }
+  .brandmark { position:absolute; left:90px; bottom:34px; height:24px; opacity:.8; }
+
+  /* Entrance animations replay each time a slide is shown. */
+  .a { opacity:0; }
+  .on .a { animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--d,0) * .22s + .15s); }
+  @keyframes rise { from { opacity:0; transform:translateY(34px); } to { opacity:1; transform:none; } }
+  .on .pop { animation-name:pop; }
+  @keyframes pop { 0% { opacity:0; transform:scale(.6); } 70% { opacity:1; transform:scale(1.06); } 100% { opacity:1; transform:scale(1); } }
+
+  .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.45; filter:grayscale(.5) brightness(1.2); }
+  .shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(10,10,11,.95),rgba(10,10,11,.45) 60%,rgba(142,14,32,.5)); }
+  .slide > :not(.bg):not(.shade):not(.brandmark) { position:relative; }
+
+  .row { display:grid; gap:20px; }
+  .three { grid-template-columns:repeat(3,1fr); }
+  .four { grid-template-columns:repeat(4,1fr); }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px; }
+  .box h3 { font-size:26px; margin-bottom:8px; }
+  .box p { color:var(--muted); font-size:18px; }
+  .box svg { width:44px; height:44px; fill:none; stroke:var(--red); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; margin-bottom:18px; }
+  .box .n { font:700 46px var(--mono); color:var(--red); display:block; margin-bottom:10px; }
+  .strike { position:relative; display:inline-block; }
+  .strike::after { content:""; position:absolute; left:0; top:55%; height:6px; width:0; background:var(--red); }
+  .on .strike::after { animation:strike .7s 1.2s forwards; }
+  @keyframes strike { to { width:100%; } }
+
+  .podium { display:flex; gap:12px; align-items:flex-end; height:250px; margin-top:34px; }
+  .podium div { width:110px; background:var(--panel); border-top:5px solid var(--red); border-radius:12px 12px 0 0; text-align:center; font:700 40px var(--mono); padding-top:14px; height:0; }
+  .podium div:first-child { background:var(--red); border-color:#fff; }
+  .on .podium div { animation:grow .8s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:calc(var(--d) * .18s + .8s); }
+  @keyframes grow { to { height:var(--h); } }
+
+  svg.arch { width:100%; height:430px; }
+  .arch rect { fill:var(--panel); stroke:#3a3a40; stroke-width:1.5; }
+  .arch .hot rect { stroke:var(--red); }
+  .arch text { fill:#fff; font:700 17px var(--mono); }
+  .arch .sub { fill:var(--muted); font:500 13px var(--mono); }
+  .arch .wire { stroke:var(--red); stroke-width:2; fill:none; stroke-dasharray:7 7; }
+  .on .arch .wire { animation:flow 1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset:-14; } }
+
+  .logos { margin-top:8px; }
+  .phones { display:flex; gap:26px; justify-content:flex-end; }
+  .phones img { width:215px; border-radius:26px; border:7px solid #222226; }
+  .on .phones img { animation:rise .8s forwards, float 5s ease-in-out 1.6s infinite; opacity:0; }
+  .phones img:nth-child(2) { animation-delay:.25s,1.9s; }
+  .phones img:nth-child(3) { animation-delay:.5s,2.2s; }
+  @keyframes float { 50% { transform:translateY(-12px); } }
+  table { width:100%; border-collapse:collapse; font-size:20px; }
+  td { padding:13px 0; border-bottom:1px solid var(--line); }
+  td a { color:var(--red); font:500 17px var(--mono); }
+
+  .hud { position:fixed; right:18px; bottom:14px; z-index:5; display:flex; gap:10px; align-items:center; font:500 14px var(--mono); color:var(--muted); }
+  .hud button { background:var(--panel); color:#fff; border:1px solid var(--line); border-radius:8px; width:36px; height:32px; cursor:pointer; }
+  .bar { position:fixed; left:0; top:0; height:4px; background:var(--red); transition:width .4s; z-index:5; }
+
+  @media print {
+    @page { size:1280px 720px; margin:0; }
+    html,body { height:auto; overflow:visible; }
+    .stage { position:static; transform:none !important; height:auto; }
+    .slide { position:relative; opacity:1; visibility:visible; width:1280px; height:720px; break-after:page; }
+    .a { opacity:1 !important; animation:none !important; }
+    .podium div { height:var(--h) !important; animation:none !important; }
+    .phones img { opacity:1 !important; animation:none !important; }
+    .hud,.bar,video { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main class="stage">
+
+  <section class="slide">
+    <video class="bg" src="/video/boxer.mp4" autoplay muted loop playsinline></video><div class="shade"></div>
+    <img class="a" src="/logo.svg" alt="" style="--d:0;width:86px">
+    <h1 class="a" style="--d:1">Show up<br><span class="red">or pay up</span></h1>
+    <p class="big a" style="--d:2;margin-top:22px">SquadFit: a daily fitness race and squad stakes, settled on Solana.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker a">THE PROBLEM</p>
+    <h2 class="a" style="--d:1">“We’ll all get fit.” <span class="strike">Nobody does.</span></h2>
+    <div class="row three">
+      <div class="box a" style="--d:2"><svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a20 20 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a20 20 0 0 1-2.2 3.2M1 1l22 22"/></svg><h3>No one watching</h3><p>Skip a day and nothing happens.</p></div>
+      <div class="box a" style="--d:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg><h3>Nothing at stake</h3><p>A promise in a group chat costs nothing to break.</p></div>
+      <div class="box a" style="--d:4"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m4 4 16 16"/></svg><h3>Easy to game</h3><p>Solo “bet on yourself” apps have no one to check you.</p></div>
+    </div>
+    <img class="brandmark" src="/logo-wordmark.svg" alt="">
+  </section>
+
+  <section class="slide">
+    <p class="kicker a">THE SOLUTION</p>
+    <h2 class="a" style="--d:1">Pressure from <span class="red">people</span>, rules from <span class="red">code</span></h2>
+    <div class="row three">
+      <div class="box a pop" style="--d:2"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><h3>Daily race</h3><p>Same five exercises for everyone. First five finishers score.</p></div>
+      <div class="box a pop" style="--d:3"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><h3>Squad stakes</h3><p>Pledge on your goal. Friends stake their own behind you.</p></div>
+      <div class="box a pop" style="--d:4"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><h3>On-chain vaults</h3><p>The program holds every stake and enforces order, split and payout.</p></div>
+    </div>
+    <img class="brandmark" src="/logo-wordmark.svg" alt="">
+  </section>
+
+  <section class="slide">
+    <img class="bg" src="/img/runners.jpg" alt=""><div class="shade"></div>
+    <p class="kicker a">ABOUT</p>
+    <h2 class="a" style="--d:1">For friend groups who<br>already train together</h2>
+    <p class="big a" style="--d:2">University students, 3 to 8 to a squad: roommates chasing 50,000 steps, a first-year learning to lift, a club captain keeping members active.</p>
+    <p class="big a" style="--d:3;margin-top:24px">Android first, built for Solana Mobile. A voice coach checks in, and any workout page becomes a plan.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker a">HOW IT WORKS</p>
+    <h2 class="a" style="--d:1">One week</h2>
+    <div class="row four">
+      <div class="box a" style="--d:2"><span class="n">1</span><h3>Pledge</h3><p>Lock 1 to 10 USDC on your weekly goal.</p></div>
+      <div class="box a" style="--d:3"><span class="n">2</span><h3>Vouch</h3><p>Back a friend with up to 5 USDC. No vouching each other.</p></div>
+      <div class="box a" style="--d:4"><span class="n">3</span><h3>Move</h3><p>Steps sync from Health Connect. Do the daily five.</p></div>
+      <div class="box a" style="--d:5"><span class="n">4</span><h3>Settle</h3><p>Missed stakes split: 80% to finishers, 20% to their backers.</p></div>
+    </div>
+    <div class="podium">
+      <div style="--d:0;--h:220px">5</div><div style="--d:1;--h:185px">4</div><div style="--d:2;--h:150px">3</div><div style="--d:3;--h:118px">2</div><div style="--d:4;--h:90px">1</div>
+      <p class="big a" style="--d:6;margin-left:24px;align-self:center">Daily race points.<br>Top score on Saturday takes 20 USDC.</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker a">ARCHITECTURE</p>
+    <h2 class="a" style="--d:1;margin-bottom:10px">Money on Solana, everything else on Supabase</h2>
+    <svg class="arch a" style="--d:2" viewBox="0 0 1100 430" role="img" aria-label="App, Supabase, Solana programs and services">
+      <path class="wire" d="M250 90H430M250 120C340 120 330 300 430 300M670 100H850M670 300H850M550 160V250M250 70C400 -10 800 -10 960 60"/>
+      <g class="hot"><rect x="20" y="60" width="230" height="90" rx="4"/><text x="40" y="100">Expo app</text><text class="sub" x="40" y="126">Android + web</text></g>
+      <rect x="430" y="50" width="240" height="110" rx="4"/><text x="450" y="92">Supabase</text><text class="sub" x="450" y="118">auth, Postgres, RLS</text><text class="sub" x="450" y="138">edge functions, realtime</text>
+      <g class="hot"><rect x="430" y="250" width="240" height="100" rx="4"/><text x="450" y="292">Wallet</text><text class="sub" x="450" y="318">Phantom / Solflare</text></g>
+      <g class="hot"><rect x="850" y="60" width="230" height="90" rx="4"/><text x="870" y="100">Race program</text><text class="sub" x="870" y="126">ranks, prize vault</text></g>
+      <g class="hot"><rect x="850" y="255" width="230" height="90" rx="4"/><text x="870" y="295">Squads program</text><text class="sub" x="870" y="321">stakes, split, streaks</text></g>
+      <rect x="20" y="300" width="230" height="90" rx="4"/><text x="40" y="340">Services</text><text class="sub" x="40" y="366">ElevenLabs, Firecrawl</text>
+      <image href="/brand/solana.png" x="1030" y="70" width="34" height="34"/><image href="/brand/solana.png" x="1030" y="265" width="34" height="34"/>
+      <image href="/brand/supabase.png" x="622" y="62" width="34" height="34"/><image href="/brand/expo.png" x="200" y="70" width="34" height="34"/>
+      <image href="/brand/elevenlabs.png" x="160" y="310" width="30" height="30"/><image href="/brand/firecrawl.png" x="200" y="310" width="30" height="30"/>
+    </svg>
+    <p class="big a" style="--d:3;font-size:21px">The server says who finished and how far they walked. The programs decide order, split and payout.</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker a">DEMO</p>
+    <h2 class="a" style="--d:1">Running on devnet</h2>
+    <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center">
+      <table class="a" style="--d:2">
+        <tr><td>Squad week settled</td><td><a href="https://explorer.solana.com/tx/2o7T7E542EfgmfZ6dcp4E5wk8QjoQyLtzQffenoGtWtewBWgeuceGvNBU89AupsuxcKzmxk6GM93NLmFPYdcSJD?cluster=devnet" target="_blank" rel="noopener">2o7T7E54…</a></td></tr>
+        <tr><td>Winner claims 5 USDC</td><td><a href="https://explorer.solana.com/tx/3DFTuvTcPU5AL5g1TqV8WnvdcnrET1WC86DYKZiN4wM6yVeazNGgfGymYptz1stKJN9zWTFQqqkmQqRpvqYqn5Gj?cluster=devnet" target="_blank" rel="noopener">3DFTuvTc…</a></td></tr>
+        <tr><td>Race prize claimed</td><td><a href="https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet" target="_blank" rel="noopener">4Re7Lkbq…</a></td></tr>
+        <tr><td>Squads program</td><td><a href="https://explorer.solana.com/address/4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2?cluster=devnet" target="_blank" rel="noopener">4kWn3Gcg…</a></td></tr>
+        <tr><td>Race program</td><td><a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener">FZ4fQsh7…</a></td></tr>
+      </table>
+      <div class="phones"><img src="/img/home.png" alt="Home screen"><img src="/img/squad.png" alt="Squad screen"></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <video class="bg" src="/video/ropes.mp4" autoplay muted loop playsinline></video><div class="shade"></div>
+    <p class="kicker a">NEXT</p>
+    <h2 class="a" style="--d:1">From devnet to your squad</h2>
+    <p class="big a" style="--d:2">Harder-to-fake activity proof, camera rep counting, Solana dApp Store, and campus clubs.</p>
+    <p class="big a" style="--d:3;margin-top:22px">Honest today: devnet only, reps are self-reported, the server is a trusted oracle.</p>
+    <h1 class="a" style="--d:4;font-size:76px;margin-top:44px">Your friends <span class="red">notice.</span></h1>
+  </section>
+</main>
+
+<div class="hud">
+  <button id="prev" aria-label="Previous slide">‹</button><span id="count"></span><button id="next" aria-label="Next slide">›</button>
+  <button id="full" aria-label="Full screen">⛶</button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.querySelector('.stage');
+  let at = 0;
+  const show = (n) => {
+    at = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('on', i === at));
+    document.getElementById('count').textContent = `${at + 1} / ${slides.length}`;
+    document.querySelector('.bar').style.width = `${((at + 1) / slides.length) * 100}%`;
+    history.replaceState(null, '', `#${at + 1}`);
+  };
+  const fit = () => {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+  };
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(at + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) show(at - 1);
+    if (e.key === 'f') document.documentElement.requestFullscreen();
+  });
+  stage.addEventListener('click', (e) => { if (!e.target.closest('a')) show(at + 1); });
+  document.getElementById('prev').onclick = () => show(at - 1);
+  document.getElementById('next').onclick = () => show(at + 1);
+  document.getElementById('full').onclick = () => document.documentElement.requestFullscreen();
+  fit();
+  show((Number(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
