@@ -31,11 +31,20 @@ export default function Coach() {
   const planRef = useRef(plan);
   planRef.current = plan;
 
+  const startedAt = useRef(0);
   const conversation = useConversation({
     clientTools: coachClientTools,
     onConnect: () => {
       setStarting(false);
       logCoachSession(userId, planRef.current ? `Session: ${planRef.current.title}` : 'Check-in');
+    },
+    onDisconnect: () => {
+      setStarting(false);
+      // Hung up within seconds, and not by us: the service refused the call.
+      if (startedAt.current && Date.now() - startedAt.current < 10_000) {
+        setError('The voice coach is not available right now. Try "Hear where I stand" below.');
+      }
+      startedAt.current = 0;
     },
     onError: (message: string) => {
       setStarting(false);
@@ -73,6 +82,7 @@ export default function Coach() {
     try {
       const { granted } = await requestRecordingPermissionsAsync();
       if (!granted) throw new Error('The coach needs microphone access to hear you.');
+      startedAt.current = Date.now();
       conversation.startSession({
         conversationToken: await conversationToken(),
         connectionType: 'webrtc',
@@ -99,7 +109,13 @@ export default function Coach() {
             : 'Ask how many steps you have, how your squad is doing, or run a workout.'}
         </Txt>
         {connected ? (
-          <Button title="End session" onPress={() => conversation.endSession()} />
+          <Button
+            title="End session"
+            onPress={() => {
+              startedAt.current = 0;
+              conversation.endSession();
+            }}
+          />
         ) : (
           <Button title="Talk to coach" onPress={start} busy={starting} />
         )}
