@@ -18,6 +18,12 @@ A daily fitness race and squad accountability app. Prizes, pledges and vouches a
   <img src="docs/screenshots/body.png" width="200" alt="Body stats">
 </p>
 
+<p align="center">
+  <a href="docs/demo/squadfit-demo.webm"><b>Demo video</b></a> &nbsp;·&nbsp;
+  <a href="docs/SquadFit-pitch.pdf"><b>Pitch deck</b></a> &nbsp;·&nbsp;
+  <a href="docs/dapp-store.md"><b>dApp Store notes</b></a>
+</p>
+
 ---
 
 ## Contents
@@ -71,7 +77,8 @@ roommates chasing 50,000 steps, a first-year learning to train, a club captain k
 | Voice coach | An ElevenLabs agent that knows your numbers |
 | Plan import | Paste a workout link, get a structured plan (Firecrawl) |
 | Body stats | BMI, healthy weight range, water, distance and calories |
-| Streaks | Grows when you hit your squad goal, resets when you miss |
+| Streaks | Kept on-chain: grows when you hit your squad goal, resets when you miss |
+| Badge | A soulbound Token-2022 NFT for a 4-week streak |
 
 ## Proof it runs
 
@@ -93,6 +100,11 @@ roommates chasing 50,000 steps, a first-year learning to train, a club captain k
 | Vouch placed | [transaction](https://explorer.solana.com/tx/5qLrE5vbuyFe52UPNvaYFzY88rnDt6QRkDjQwZQ1m9jMJXhxgWPfUGCfCreRB2aUr3c9C16CFWANC3aGucHJkXj?cluster=devnet) |
 | Squad week settled | [transaction](https://explorer.solana.com/tx/2o7T7E542EfgmfZ6dcp4E5wk8QjoQyLtzQffenoGtWtewBWgeuceGvNBU89AupsuxcKzmxk6GM93NLmFPYdcSJD?cluster=devnet) |
 | Winner claimed 5 USDC | [transaction](https://explorer.solana.com/tx/3DFTuvTcPU5AL5g1TqV8WnvdcnrET1WC86DYKZiN4wM6yVeazNGgfGymYptz1stKJN9zWTFQqqkmQqRpvqYqn5Gj?cluster=devnet) |
+
+**The 4-week badge**, minted after a wallet hit its squad goal four weeks running (1-minute weeks):
+[mint transaction](https://explorer.solana.com/tx/25ML9cM4oTQY4pmt2hFvmV3mf3jbUoshrAdnxvzBzS6mkhaofyRmrhrLFMWwUpzmJbKqjro1WMKnSoh6befudkYL?cluster=devnet) ·
+[token](https://explorer.solana.com/address/FQYTqMtGX1rXrfzZZT77imyjXthXx81pq7Bj9at8k1Qu?cluster=devnet).
+It uses Token-2022's non-transferable extension, one per wallet.
 
 ## How it works
 
@@ -270,7 +282,10 @@ On the rest day open **Weekly results**, tap **Settle the week**, and if you won
 5. In the **Board** tab, pick an amount (up to 5 USDC) and **Vouch** for a friend who has pledged.
 6. After the deadline, tap **Settle week**, then **Claim** what the week owes you.
 
-### 7. Coach and plans
+### 7. Badge
+After four weekly goals in a row, open **Profile → Wallet** and tap **Mint badge**.
+
+### 8. Coach and plans
 Tap **Talk to coach** on Home. To import a plan, choose **Import a plan from a link** and paste the
 address of a workout page.
 
@@ -397,6 +412,16 @@ cd app && npm run typecheck
 bash program/build.sh test                    # Anchor program, in Linux or WSL
 node scripts/chain-demo.mjs                   # a whole prize week on devnet
 ```
+
+### Release APK
+
+```sh
+cd app && npx expo prebuild --platform android --clean
+cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+Sign with your own key; see [docs/dapp-store.md](docs/dapp-store.md). The pitch deck also runs
+animated at `/pitch` (arrow keys, `f` for full screen).
 
 ### Layout
 
