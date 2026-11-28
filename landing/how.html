@@ -30,7 +30,7 @@
 <header data-after="20">
   <nav>
     <a class="brand" href="/"><img src="/logo-wordmark.svg" alt="SquadFit"></a>
-    <a class="link" href="/#race">The race</a>
+    <a class="link" href="/#faq">FAQ</a>
     <a class="link" href="/how">How it works</a>
     <a class="link" href="/pitch">Pitch</a>
     <a class="btn" href="/app">Open app</a>
@@ -40,63 +40,58 @@
 <main class="wrap doc">
   <h1>How it works</h1>
   <div class="tabs" role="tablist" aria-label="Topics">
-    <button role="tab" data-tab="race" aria-selected="true">Daily race</button>
-    <button role="tab" data-tab="squads" aria-selected="false">Squads</button>
+    <button role="tab" data-tab="race" aria-selected="true">Weekly race</button>
+    <button role="tab" data-tab="season" aria-selected="false">Prizes and seasons</button>
     <button role="tab" data-tab="chain" aria-selected="false">On-chain</button>
     <button role="tab" data-tab="proof" aria-selected="false">Checks</button>
   </div>
 
   <div role="tabpanel" id="race">
-    <p>Every day from Sunday to Friday, everyone gets the same five exercises. Days run on Indian time.</p>
+    <p>Teams of 5 to 8. Each member deposits 2 USDC before Sunday. Days run on Indian time.</p>
     <ol>
-      <li>Do all five in the app.</li>
-      <li>Finish before others. The first five score 5, 4, 3, 2 and 1 points.</li>
-      <li>On Saturday, anyone can settle the week.</li>
-      <li>The top score claims 20 test USDC. A tie splits it.</li>
+      <li>Do all five of the day’s exercises in the app.</li>
+      <li>Finish before your teammates. The first five score 5, 4, 3, 2 and 1 points.</li>
+      <li>Finish all six days for 2 extra points.</li>
+      <li>On Saturday, settle and claim. Next week starts on Sunday.</li>
     </ol>
     <table>
-      <tr><th>Day</th><th>Theme</th></tr>
-      <tr><td>Sunday, Wednesday</td><td>Cardio</td></tr>
-      <tr><td>Monday, Thursday</td><td>Calisthenics</td></tr>
-      <tr><td>Tuesday</td><td>Jump day</td></tr>
-      <tr><td>Friday</td><td>Mixed</td></tr>
-      <tr><td>Saturday</td><td>Rest and results</td></tr>
+      <tr><th>Week</th><th>Schedule</th><th>Monday starts with</th></tr>
+      <tr><td>1</td><td>Base</td><td>15 push-ups, 20 squats</td></tr>
+      <tr><td>2</td><td>10% harder, new mix</td><td>17 push-ups, 22 squats</td></tr>
+      <tr><td>3</td><td>20% harder, new mix</td><td>18 push-ups, 24 squats</td></tr>
+      <tr><td>4</td><td>Challenge week, extra jogs</td><td>20 push-ups, 26 squats</td></tr>
     </table>
+    <p class="muted">After week 4 the schedule repeats and a new season begins.</p>
   </div>
 
-  <div role="tabpanel" id="squads" hidden>
-    <p>A squad sets a weekly step or workout goal. Members pledge, and can vouch for each other.</p>
+  <div role="tabpanel" id="season" hidden>
+    <table>
+      <tr><th>Prize</th><th>Who gets it</th></tr>
+      <tr><td>Pot + 20 USDC</td><td>Each team’s top scorer of the week</td></tr>
+      <tr><td>50 USDC each</td><td>Every member of the week’s best team, by average points</td></tr>
+      <tr><td>100 USDC each + badge</td><td>The season champion: most weekly wins over four weeks</td></tr>
+    </table>
     <ul>
-      <li>Hit the goal: your pledge comes back with a share of what others missed.</li>
-      <li>Miss it: your pledge goes to the pool, and each voucher loses half their stake.</li>
-      <li>80% of the pool goes to those who hit the goal, 20% to their vouchers.</li>
-      <li>You cannot vouch for yourself, or for someone who vouched for you that week.</li>
+      <li>Ties split a prize. Prizes do not expire.</li>
+      <li>Fewer than five deposits: the team sits out and is refunded.</li>
+      <li>Last week’s lowest scorer gets 1 extra point on their first finish.</li>
+      <li>Members join or leave only between weeks.</li>
     </ul>
-    <p class="muted">Pledges and vouches are held by a Solana program until the week is settled. Devnet test USDC.</p>
   </div>
 
   <div role="tabpanel" id="chain" hidden>
-    <p>Two programs on Solana devnet: one runs the daily race, one holds squad stakes and splits them.</p>
+    <p>One program on Solana devnet holds the deposits and the prize treasury, and decides finish order, points, winners and payouts. Anyone can open the next week once a week reaches Saturday.</p>
     <table>
-      <tr><th>Squads program</th><td><a href="https://explorer.solana.com/address/4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2?cluster=devnet" target="_blank" rel="noopener"><code>4kWn3Gcgsk64VRpFMazwY6HsFaLzhSRhw3hmu3yxX2U2</code></a></td></tr>
-      <tr><th>Race program</th><td><a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener"><code>FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W</code></a></td></tr>
+      <tr><th>Teams program</th><td><a href="https://explorer.solana.com/address/4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo?cluster=devnet" target="_blank" rel="noopener"><code>4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo</code></a></td></tr>
+      <tr><th>Prize treasury</th><td><a href="https://explorer.solana.com/address/5VPXt1scRrfPBBwMYHJjutEXWgb5kP4kemvamqitXQAF?cluster=devnet" target="_blank" rel="noopener"><code>5VPXt1sc…tXQAF</code></a></td></tr>
       <tr><th>Test USDC mint</th><td><a href="https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet" target="_blank" rel="noopener"><code>HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY</code></a></td></tr>
     </table>
-    <h3>One squad week</h3>
+    <h3>Week 1 deposits</h3>
     <table>
-      <tr><th>Step</th><th>Transaction</th></tr>
-      <tr><td>Pledge</td><td><a href="https://explorer.solana.com/tx/bdDMfFqH8ntR9x53YvV8766yy3nAJhGfeXNiKDYoJzbzfvpVispY7ujzjji2vRwC4iR7Jp2GVi4Rhj4RvENYxSV?cluster=devnet" target="_blank" rel="noopener"><code>bdDMfFqH…ENYxSV</code></a></td></tr>
-      <tr><td>Vouch</td><td><a href="https://explorer.solana.com/tx/5qLrE5vbuyFe52UPNvaYFzY88rnDt6QRkDjQwZQ1m9jMJXhxgWPfUGCfCreRB2aUr3c9C16CFWANC3aGucHJkXj?cluster=devnet" target="_blank" rel="noopener"><code>5qLrE5vb…JkXj</code></a></td></tr>
-      <tr><td>Settled</td><td><a href="https://explorer.solana.com/tx/2o7T7E542EfgmfZ6dcp4E5wk8QjoQyLtzQffenoGtWtewBWgeuceGvNBU89AupsuxcKzmxk6GM93NLmFPYdcSJD?cluster=devnet" target="_blank" rel="noopener"><code>2o7T7E54…cSJD</code></a></td></tr>
-      <tr><td>Claimed</td><td><a href="https://explorer.solana.com/tx/3DFTuvTcPU5AL5g1TqV8WnvdcnrET1WC86DYKZiN4wM6yVeazNGgfGymYptz1stKJN9zWTFQqqkmQqRpvqYqn5Gj?cluster=devnet" target="_blank" rel="noopener"><code>3DFTuvTc…n5Gj</code></a></td></tr>
-    </table>
-    <h3>One race week</h3>
-    <table>
-      <tr><th>Step</th><th>Transaction</th></tr>
-      <tr><td>Prize locked</td><td><a href="https://explorer.solana.com/tx/3abJqMN9WtAknAahnZmTiuhfH4jkcpp3acnuBHXfYJH4BRtqif96uq8iby2ZfYkdEjRz8L22UnTzTLpXHa9hoq2d?cluster=devnet" target="_blank" rel="noopener"><code>3abJqMN9…a9hoq2d</code></a></td></tr>
-      <tr><td>First finisher</td><td><a href="https://explorer.solana.com/tx/31fpx1P5Cjrj4bfxWKrtYws2Bsy5iBFHM1ZgB2BBUPso5eNXSsYuUA62kK8oRCFKbB5vpPESGthhMVb8SjrXG3yt?cluster=devnet" target="_blank" rel="noopener"><code>31fpx1P5…jrXG3yt</code></a></td></tr>
-      <tr><td>Week settled</td><td><a href="https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet" target="_blank" rel="noopener"><code>5rVcEDVk…2befZQK</code></a></td></tr>
-      <tr><td>Prize claimed</td><td><a href="https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet" target="_blank" rel="noopener"><code>4Re7Lkbq…2fzr8mTm</code></a></td></tr>
+      <tr><th>Test member</th><th>Transaction</th></tr>
+      <tr><td>Aanya</td><td><a href="https://explorer.solana.com/tx/4Y145mLha24WTiae71TPanqzLyJLF26vt2XwoQTENXyGX4urPDBnz2bvx1CXWSAwDoDdHYJV32jfBhTSopQ1RpoU?cluster=devnet" target="_blank" rel="noopener"><code>4Y145mLh…1RpoU</code></a></td></tr>
+      <tr><td>Dev</td><td><a href="https://explorer.solana.com/tx/3n4gVisJns9fwtgVqu4dT9j9eGwFbjqo9gDJS1hx99F9C3CRvYQHJj2BLAfEofBDwfUrZRZn8GQWs2sDrnutPANe?cluster=devnet" target="_blank" rel="noopener"><code>3n4gVisJ…tPANe</code></a></td></tr>
+      <tr><td>Isha</td><td><a href="https://explorer.solana.com/tx/3V8kcFytqkzXuvcVQ2GMNxNi4muUQw6hQWLendhhhwWtnjwkHvsT5N1T2tDhZpWPyFZXp6tcuUzfknJ3HHByfN74?cluster=devnet" target="_blank" rel="noopener"><code>3V8kcFyt…yfN74</code></a></td></tr>
     </table>
   </div>
 
@@ -105,10 +100,11 @@
       <tr><th>Exercise</th><th>How it is checked</th></tr>
       <tr><td>Runs and jogs</td><td>Health Connect session on Android</td></tr>
       <tr><td>Planks</td><td>In-app timer, app kept open</td></tr>
-      <tr><td>Reps</td><td>Self-counted, at least 2 seconds each</td></tr>
+      <tr><td>Squats, push-ups, lunges and most other reps</td><td>Counted by the front camera, at least 2 seconds each</td></tr>
+      <tr><td>Skips and skater hops</td><td>Self-counted, at least 2 seconds each</td></tr>
     </table>
-    <p>A server key tells the program that a player finished. Finish order, points and payout are decided by the program.</p>
-    <p class="muted">This is not cheat-proof.</p>
+    <p>A server key tells the program that a member finished. Finish order, points and payouts are decided by the program.</p>
+    <p class="muted">Video never leaves your device. Because the counting runs there, a tampered app could still fake a result.</p>
   </div>
 </main>
 

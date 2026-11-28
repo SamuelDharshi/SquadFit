@@ -2,6 +2,7 @@
 node_modules/
 .expo/
 dist/
+web/out/
 app/android/
 app/ios/
 program/out/

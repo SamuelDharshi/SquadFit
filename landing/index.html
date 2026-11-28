@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SquadFit</title>
-<meta name="description" content="Five exercises a day. The first five finishers score, on Solana devnet.">
+<meta name="description" content="Teams of 5 to 8 race five exercises a day. Weekly prizes on Solana devnet.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,6 +35,14 @@
   .prize { display:flex; align-items:center; gap:14px; margin-top:26px; font-size:18px; }
   .prize img { width:40px; height:40px; }
 
+  .faq { max-width:760px; }
+  .faq details { border-bottom:1px solid var(--line); }
+  .faq summary { font:700 19px/1.35 var(--title); padding:18px 34px 18px 0; cursor:pointer; position:relative; list-style:none; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"+"; position:absolute; right:4px; top:15px; color:var(--red); font:700 24px var(--mono); }
+  .faq details[open] summary::after { content:"−"; }
+  .faq p { color:var(--muted); padding:0 0 20px; }
+
   @media (max-width:820px) { .wall { columns:2; } .podium { gap:6px; } }
   @media (max-width:520px) { .wall { columns:1; } }
 </style>
@@ -46,6 +54,7 @@
     <a class="brand" href="/"><img src="/logo-wordmark.svg" alt="SquadFit"></a>
     <a class="link" href="#race">The race</a>
     <a class="link" href="/how">How it works</a>
+    <a class="link" href="#faq">FAQ</a>
     <a class="link" href="/pitch">Pitch</a>
     <a class="btn" href="/app">Open app</a>
   </nav>
@@ -56,7 +65,7 @@
     <video autoplay muted loop playsinline poster="/img/kickboxer.jpg"><source src="/video/boxer.mp4" type="video/mp4"></video>
     <div class="wrap">
       <h1>Show up<br><span class="red">or pay up</span></h1>
-      <p>Five exercises a day. The first five finishers score.</p>
+      <p>Five exercises a day. Your team’s first five finishers score.</p>
       <div class="cta">
         <a class="btn" href="/app">Start training</a>
         <a class="btn ghost" href="/how">How it works</a>
@@ -68,18 +77,18 @@
     <div class="wrap cards">
       <article class="card">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <h3>Squad up</h3>
-        <p>One weekly goal with up to eight friends.</p>
+        <h3>Team up</h3>
+        <p>5 to 8 friends, 2 USDC each for the week.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <h3>Do the five</h3>
-        <p>The same five exercises for everyone, six days a week.</p>
+        <p>The same five exercises for everyone, six days a week. New each week.</p>
       </article>
       <article class="card">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <h3>Take the week</h3>
-        <p>Top score claims the prize from the vault.</p>
+        <p>Top scorer takes the pot plus 20. The best team wins 50 each.</p>
       </article>
     </div>
   </section>
@@ -105,7 +114,26 @@
         <div class="place"><strong>2</strong><span>4th</span></div>
         <div class="place"><strong>1</strong><span>5th</span></div>
       </div>
-      <p class="prize"><img src="/brand/usdc.png" alt="USDC"><span><span class="num">20</span> test USDC every week, on Solana devnet.</span></p>
+      <p class="prize"><img src="/brand/usdc.png" alt="USDC"><span>Winner takes the pot <span class="num">+20</span> test USDC. Best team: <span class="num">50</span> each. Solana devnet.</span></p>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap faq">
+      <h2 class="head">Questions</h2>
+        <details><summary>What do I need to join?</summary><p>A team of 5 to 8 with a unique name, a Solana wallet, and 2 USDC for the week. This is a devnet prototype, so the USDC is test money.</p></details>
+        <details><summary>When does a week start?</summary><p>Sunday 00:00 IST. Sunday to Friday have a milestone of five exercises. Saturday is rest and results. The next week then starts by itself.</p></details>
+        <details><summary>How do I score?</summary><p>Do all five exercises. The first five in your team to finish each day get 5, 4, 3, 2 and 1 points. Finish all six days for 2 extra points.</p></details>
+        <details><summary>What can I win?</summary><p>Your team’s top scorer takes the pot plus 20 USDC. Every member of the week’s best team gets 50 USDC. Ties split the prize.</p></details>
+        <details><summary>How is the best team chosen?</summary><p>By average points per member who deposited, so a bigger team has no advantage.</p></details>
+        <details><summary>What if fewer than five of us deposit?</summary><p>Your team sits that week out and every deposit is refunded.</p></details>
+        <details><summary>Do I deposit again each week?</summary><p>Yes, 2 USDC per week. Teams stay together, and only members who deposit can score. The app reminds you on Saturday.</p></details>
+        <details><summary>What if I forget to claim?</summary><p>Nothing is lost. Prizes do not expire.</p></details>
+        <details><summary>Does it get harder?</summary><p>Yes. Each week has its own schedule: base, 10% harder, 20% harder, then a challenge week.</p></details>
+        <details><summary>What is a season?</summary><p>Four weeks. The team with the most weekly wins is champion: 100 USDC for each member and a non-transferable badge.</p></details>
+        <details><summary>I came last. Is it over?</summary><p>No. The lowest scorer gets 1 extra point on their first finish the next week.</p></details>
+        <details><summary>Can people join or leave?</summary><p>Only between weeks, never while a week is being raced.</p></details>
+        <details><summary>Can it be cheated?</summary><p>It is hard to, not impossible. Your front camera counts the reps, planks run on a timer and runs come from Health Connect. Skips and skater hops are still self-counted, and a tampered app could fake a result.</p></details>
     </div>
   </section>
 
@@ -128,7 +156,7 @@
     <a href="/app">App</a>
     <a href="/pitch">Pitch</a>
     <a href="/how">How it works</a>
-    <a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener">Program</a>
+    <a href="https://explorer.solana.com/address/4eDLALDSrwJj5eCykTbVjJptadBP6jEkcKhksehzUYVo?cluster=devnet" target="_blank" rel="noopener">Program</a>
     <span>Devnet prototype. Photos: Pexels. Video: Mixkit.</span>
   </div>
   <div class="watermark" aria-hidden="true">SquadFit</div>
