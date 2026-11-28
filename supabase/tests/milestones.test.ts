@@ -139,4 +139,18 @@ describe('daily milestones', () => {
     await expect(ready(users[2])).rejects.toThrow('rest_day');
     await expect(as(users[2], 'select start_exercise(1)')).rejects.toThrow('rest_day');
   });
+
+  it('returns to the normal week an hour after a demo week ends', async () => {
+    const current = async () =>
+      (await as<{ id: number; effort_scale: string }>(users[0], 'select * from current_season_week()'))[0];
+    expect((await current()).id).toBe(weekId);
+    await db.query(
+      `update season_weeks set starts_at = clock_timestamp() - make_interval(secs => 6 * day_seconds + 3700)
+       where id = $1`,
+      [weekId],
+    );
+    const real = await current();
+    expect(Number(real.effort_scale)).toBe(1);
+    expect((await current()).id).toBe(real.id);
+  });
 });

@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
+
+import { BodyStats } from '@/components/BodyStats';
 
 import { Avatar, Button, Card, ProgressBar, Ring, Screen, Stat, Txt, styles } from '@/components/ui';
 import { chain } from '@/lib/chain';
@@ -97,6 +99,8 @@ export default function Home() {
         />
       </Card>
 
+      {profile && <BodyStats profile={profile} steps={data?.today?.steps ?? 0} />}
+
       <View style={styles.row}>
         <Stat
           tone="primary"
@@ -164,7 +168,11 @@ export default function Home() {
           />
         )}
         {data?.health === 'unavailable' && (
-          <Txt variant="warning">Health Connect is not available on this device.</Txt>
+          <Txt variant="muted">
+            {Platform.OS === 'web'
+              ? 'Automatic step counting works in the Android app. Here you can log workouts.'
+              : 'Install or update Health Connect to count steps automatically.'}
+          </Txt>
         )}
         <Button
           title="Log a workout"
