@@ -1,55 +1,43 @@
 /**
- * Visual language modelled on the Sandow fitness UI kit: orange accent, near-black
- * ink, soft grey canvas, large radii and Work Sans. Recreated in code; no kit assets.
+ * Black and red. The app is always dark, so photos and the red accent carry it.
+ * Anton for headlines, Barlow for everything else.
  */
-import { useColorScheme } from 'react-native';
-
-const light = {
-  background: '#F3F3F4',
-  card: '#FFFFFF',
-  text: '#111214',
-  muted: '#676C75',
-  border: '#E4E5E8',
-  primary: '#F97316',
-  primarySoft: '#FFEDD5',
-  onPrimary: '#FFFFFF',
-  accent: '#2563EB',
-  ink: '#111214',
-  onInk: '#FFFFFF',
-  onInkMuted: '#BABBBE',
-  track: '#E8E9EB',
-  warning: '#C2410C',
-  danger: '#E11D48',
-};
-
-const dark: typeof light = {
-  background: '#111214',
-  card: '#1E2024',
+const colors = {
+  background: '#0A0A0B',
+  card: '#151517',
   text: '#FFFFFF',
-  muted: '#9EA0A5',
-  border: '#33363D',
-  primary: '#F97316',
-  primarySoft: '#3A2416',
+  muted: '#A8A8B0',
+  border: '#2A2A2F',
+  primary: '#FF1F3D',
+  primarySoft: '#33101A',
   onPrimary: '#FFFFFF',
-  accent: '#3B82F6',
-  ink: '#24262B',
+  accent: '#8E0E20',
+  ink: '#1C1C20',
   onInk: '#FFFFFF',
-  onInkMuted: '#BABBBE',
-  track: '#33363D',
-  warning: '#FDBA74',
-  danger: '#FB7185',
+  onInkMuted: '#C9C9CF',
+  track: '#2A2A2F',
+  warning: '#FF8A98',
+  danger: '#FF5C70',
 };
 
-export type Colors = typeof light;
+export type Colors = typeof colors;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
-export const radius = { md: 16, lg: 28, button: 19, pill: 999 };
+export const radius = { md: 8, lg: 16, button: 8, pill: 999 };
 
 export const font = {
-  regular: 'WorkSans_400Regular',
-  semibold: 'WorkSans_600SemiBold',
-  bold: 'WorkSans_700Bold',
-  heavy: 'WorkSans_800ExtraBold',
+  regular: 'Barlow_400Regular',
+  semibold: 'Barlow_600SemiBold',
+  bold: 'Barlow_700Bold',
+  heavy: 'Anton_400Regular',
 };
 
-export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
+export const photos = {
+  lifter: require('../../assets/photos/lifter.jpg'),
+  kickboxer: require('../../assets/photos/kickboxer.jpg'),
+  athletes: require('../../assets/photos/athletes.jpg'),
+  track: require('../../assets/photos/track.jpg'),
+  runners: require('../../assets/photos/runners.jpg'),
+};
+
+export const useColors = (): Colors => colors;

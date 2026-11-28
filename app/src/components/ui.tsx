@@ -1,13 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  ImageBackground,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type ImageSourcePropType,
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
@@ -23,11 +26,13 @@ export function Screen({
   children,
   safeTop,
   hero,
+  heroImage,
 }: {
   children: ReactNode;
   safeTop?: boolean;
-  /** Full-bleed dark header shown above the content. */
+  /** Full-bleed header shown above the content. */
   hero?: ReactNode;
+  heroImage?: ImageSourcePropType;
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
@@ -36,20 +41,53 @@ export function Screen({
       style={{ backgroundColor: c.background }}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}>
-      {hero && (
-        <View
-          style={[styles.hero, { backgroundColor: c.ink, paddingTop: insets.top + spacing.lg }]}>
+      {heroImage ? (
+        <PhotoHero image={heroImage} height={260 + insets.top}>
           {hero}
-        </View>
+        </PhotoHero>
+      ) : (
+        hero && (
+          <View style={[styles.hero, { paddingTop: insets.top + spacing.lg }]}>{hero}</View>
+        )
       )}
       <View
         style={[
           styles.screen,
-          { paddingTop: safeTop && !hero ? insets.top + spacing.lg : spacing.md },
+          { paddingTop: safeTop && !hero && !heroImage ? insets.top + spacing.lg : spacing.md },
         ]}>
         {children}
       </View>
     </ScrollView>
+  );
+}
+
+/** Photo with a fade into the page, so text on top stays readable. */
+export function PhotoHero({
+  image,
+  height = 240,
+  children,
+  inset,
+}: {
+  image: ImageSourcePropType;
+  height?: number;
+  children: ReactNode;
+  /** Rounded card inside the page rather than a full-bleed header. */
+  inset?: boolean;
+}) {
+  const c = useColors();
+  return (
+    <ImageBackground
+      source={image}
+      resizeMode="cover"
+      style={[styles.photo, { minHeight: height }, inset && styles.photoInset]}
+      imageStyle={inset ? { borderRadius: radius.lg } : undefined}>
+      <LinearGradient
+        colors={['rgba(10,10,11,0.15)', 'rgba(10,10,11,0.55)', c.background]}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={styles.slash} />
+      {children}
+    </ImageBackground>
   );
 }
 
@@ -115,8 +153,8 @@ export function Button({
   icon?: IconName;
 }) {
   const c = useColors();
-  const background = secondary ? c.card : dark ? c.ink : c.primary;
-  const foreground = secondary ? c.text : c.onPrimary;
+  const background = secondary ? 'transparent' : dark ? '#FFFFFF' : c.primary;
+  const foreground = secondary ? c.text : dark ? '#0A0A0B' : c.onPrimary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -127,7 +165,7 @@ export function Button({
         styles.button,
         {
           backgroundColor: background,
-          borderColor: secondary ? c.border : background,
+          borderColor: secondary ? c.primary : background,
           opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
         },
       ]}>
@@ -291,20 +329,23 @@ export function Logo({ size = 56 }: { size?: number }) {
 
 export const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.md, gap: spacing.md },
-  hero: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
-    borderBottomLeftRadius: radius.lg,
-    borderBottomRightRadius: radius.lg,
+  hero: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm },
+  photo: { justifyContent: 'flex-end', padding: spacing.lg, gap: spacing.xs, overflow: 'hidden' },
+  photoInset: { borderRadius: radius.lg, overflow: 'hidden', padding: spacing.md },
+  slash: { width: 56, height: 6, backgroundColor: '#FF1F3D', marginBottom: spacing.xs },
+  card: {
+    borderRadius: radius.lg,
+    padding: spacing.md,
     gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
   },
-  card: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
-  display: { fontFamily: font.heavy, fontSize: 40, letterSpacing: -1 },
-  title: { fontFamily: font.heavy, fontSize: 28, letterSpacing: -0.5 },
-  heading: { fontFamily: font.bold, fontSize: 18 },
-  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 23 },
-  muted: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
-  label: { fontFamily: font.semibold, fontSize: 13 },
+  display: { fontFamily: font.heavy, fontSize: 48, letterSpacing: 0.5 },
+  title: { fontFamily: font.heavy, fontSize: 32, letterSpacing: 0.5, textTransform: 'uppercase' },
+  heading: { fontFamily: font.heavy, fontSize: 20, letterSpacing: 0.6, textTransform: 'uppercase' },
+  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 23 },
+  muted: { fontFamily: font.regular, fontSize: 15, lineHeight: 20 },
+  label: { fontFamily: font.bold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase' },
   warning: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
   error: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
   button: {
@@ -317,7 +358,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
-  buttonText: { fontFamily: font.bold, fontSize: 16 },
+  buttonText: { fontFamily: font.bold, fontSize: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
   fieldLabel: { fontFamily: font.bold, fontSize: 14 },
   input: {
     fontFamily: font.regular,
@@ -342,7 +383,7 @@ export const styles = StyleSheet.create({
   avatar: {
     width: 44,
     height: 44,
-    borderRadius: 16,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
