@@ -147,12 +147,15 @@ export default function TodayScreen() {
               </Txt>
               <Txt variant="muted">Come back tomorrow. One milestone a day.</Txt>
             </Card>
+          ) : done.size < 5 ? (
+            <Txt variant="muted" style={{ textAlign: 'center' }}>
+              Tap an exercise to start · {done.size} of 5 done
+            </Txt>
           ) : (
             <Button
-              title={done.size === 5 ? 'Finish milestone' : `${done.size} of 5 done`}
+              title="Finish milestone"
               icon="flag"
               busy={busy}
-              disabled={done.size < 5}
               onPress={() =>
                 run(async () => {
                   const result = await completeMilestone();
@@ -164,16 +167,17 @@ export default function TodayScreen() {
         </>
       )}
 
-      {message && <Txt variant="warning">{message}</Txt>}
-      {demoAllowed && (
+      {message && <Txt>{message}</Txt>}
+      {/* Hidden while a demo week is running, so nobody restarts it by accident. */}
+      {demoAllowed && (!isDemo(week) || rest) && (
         <Button
-          title="Start 3-minute demo week"
+          title="Start demo week"
           secondary
           busy={busy}
           onPress={() =>
             run(async () => {
               await startDemoWeek();
-              return 'Demo week funded on devnet. Each day lasts 3 minutes.';
+              return 'Demo week started. 3 minutes per day.';
             })
           }
         />
