@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { Button, Card, Field, Logo, Screen, Txt } from '@/components/ui';
 import { errorText } from '@/lib/format';
@@ -38,7 +39,9 @@ export default function SignIn() {
       heroImage={photos.athletes}
       hero={
         <>
-          <Logo size={52} />
+          <View style={{ alignSelf: 'flex-start' }}>
+            <Logo size={52} />
+          </View>
           <Txt variant="hero">SquadFit</Txt>
           <Txt variant="muted">Your friends, your goals, something on the line.</Txt>
         </>
