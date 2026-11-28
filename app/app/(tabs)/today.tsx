@@ -157,7 +157,7 @@ export default function TodayScreen() {
                 {Math.max(0, 5 - finished)}
               </Txt>
               <Txt variant="label" color="#FFFFFF">
-                {me.finishedToday ? 'You finished' : 'Points available'}
+                {me.finishedToday ? 'Points still open' : 'Points available'}
               </Txt>
             </Card>
           </View>
