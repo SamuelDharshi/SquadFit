@@ -1,6 +1,6 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Share, View } from 'react-native';
+import { Linking, Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import {
@@ -17,6 +17,7 @@ import {
 import { chain } from '@/lib/chain';
 import { inviteLink, squadDetail, useLoad, useSquadRealtime, type SquadDetail } from '@/lib/data';
 import { errorText, timeLeft, usdc } from '@/lib/format';
+import { explorerTx, getTestUsdc } from '@/lib/onchain';
 import { useSession } from '@/lib/session';
 import { photos, useColors } from '@/theme';
 
@@ -33,28 +34,56 @@ function useNow() {
   return now;
 }
 
-function LastWeek({ data }: { data: SquadDetail }) {
+function TxButton({ title, signature }: { title: string; signature: string }) {
+  return (
+    <Button
+      title={title}
+      icon="open-outline"
+      secondary
+      onPress={() => Linking.openURL(explorerTx(signature))}
+    />
+  );
+}
+
+function LastWeek({
+  data,
+  userId,
+  busy,
+  onClaim,
+}: {
+  data: SquadDetail;
+  userId: string;
+  busy: boolean;
+  onClaim: (week: number) => void;
+}) {
   const last = data.lastSettlement!;
   const name = (id: string) =>
     data.members.find((m) => m.user_id === id)?.display_name ?? 'Former member';
+  const mine = last.result.claimable?.find((c) => c.userId === userId)?.amount ?? 0;
+  const claimTx = data.claims.get(userId);
   return (
     <Card>
       <Txt variant="heading">Week {last.week} result</Txt>
       <Txt variant="muted">
         {last.result.refundedAll
-          ? 'Nobody hit the goal, so everything was refunded.'
+          ? 'Nobody hit the goal. Everyone is refunded.'
           : `${usdc(last.result.pool)} redistributed.`}
       </Txt>
       {last.result.pledges.map((p) => (
         <Txt key={p.userId}>
-          {name(p.userId)}: {p.hit ? 'hit' : 'missed'} · gets {usdc(p.payout)}
+          {name(p.userId)}: {p.hit ? 'hit' : 'missed'} · {usdc(p.payout)}
         </Txt>
       ))}
       {last.result.vouches.map((v) => (
         <Txt key={`${v.voucherId}-${v.memberId}`} variant="muted">
-          {name(v.voucherId)} on {name(v.memberId)}: {v.status} · gets {usdc(v.payout)}
+          {name(v.voucherId)} on {name(v.memberId)}: {v.status} · {usdc(v.payout)}
         </Txt>
       ))}
+      {mine > 0 && !claimTx && (
+        <Button title={`Claim ${usdc(mine)}`} busy={busy} onPress={() => onClaim(last.week)} />
+      )}
+      {claimTx && <TxButton title="Your claim" signature={claimTx} />}
+      {last.tx_signature && <TxButton title="Settlement" signature={last.tx_signature} />}
     </Card>
   );
 }
@@ -65,6 +94,7 @@ export default function SquadScreen() {
   const c = useColors();
   const load = useCallback(() => squadDetail(id), [id]);
   const { data, error, reload } = useLoad(load);
+  const wallet = useSession().profile?.wallet_address;
   useSquadRealtime(id, reload);
   const now = useNow();
 
@@ -111,6 +141,21 @@ export default function SquadScreen() {
         ]}
       />
       {actionError && <Txt variant="error">{actionError}</Txt>}
+      {!wallet ? (
+        <Button
+          title="Connect wallet to pledge"
+          icon="wallet"
+          secondary
+          onPress={() => router.push('/profile')}
+        />
+      ) : (
+        <Button
+          title="Get test USDC"
+          secondary
+          busy={busy === 'faucet'}
+          onPress={() => run('faucet', () => getTestUsdc())}
+        />
+      )}
 
       {tab === 'week' && (
         <>
@@ -127,7 +172,7 @@ export default function SquadScreen() {
               {squad.goal_target.toLocaleString()}
             </Txt>
             <Txt variant="muted" color={c.onInkMuted}>
-              {squad.goal_type} this week · pledge {usdc(Number(squad.pledge_amount))} · play money
+              {squad.goal_type} this week · pledge {usdc(Number(squad.pledge_amount))} · devnet
             </Txt>
             {!pledged.has(userId) && !over && (
               <Button
@@ -137,6 +182,9 @@ export default function SquadScreen() {
               />
             )}
             {pledged.has(userId) && <Txt color={c.onInk}>Your pledge is locked.</Txt>}
+            {data.pledgeTx.get(userId) && (
+              <TxButton title="Your pledge on Explorer" signature={data.pledgeTx.get(userId)!} />
+            )}
             <Button
               title="Settle week"
               icon="checkmark-done"
@@ -145,7 +193,14 @@ export default function SquadScreen() {
               onPress={() => run('settle', () => chain.settleWeek(squad.id, squad.current_week))}
             />
           </PhotoHero>
-          {data.lastSettlement && <LastWeek data={data} />}
+          {data.lastSettlement && (
+            <LastWeek
+              data={data}
+              userId={userId}
+              busy={busy === 'claim'}
+              onClaim={(week) => run('claim', () => chain.claim(squad.id, week))}
+            />
+          )}
         </>
       )}
 

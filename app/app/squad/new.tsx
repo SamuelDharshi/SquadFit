@@ -20,8 +20,8 @@ export default function NewSquad() {
     name.trim() &&
     Number.isInteger(goalTarget) &&
     goalTarget > 0 &&
-    pledgeAmount > 0 &&
-    pledgeAmount <= 100;
+    pledgeAmount >= 1 &&
+    pledgeAmount <= 10;
 
   async function create() {
     setBusy(true);
@@ -64,7 +64,7 @@ export default function NewSquad() {
         keyboardType="number-pad"
       />
       <Field
-        label="Pledge per member (USDC, max 100)"
+        label="Pledge per member (USDC, 1 to 10)"
         value={pledge}
         onChangeText={setPledge}
         keyboardType="numeric"
@@ -75,7 +75,7 @@ export default function NewSquad() {
         onChange={setWeek}
         options={[
           { label: '7 days', value: 604800 },
-          { label: 'Demo: 2 minutes', value: 120 },
+          { label: '2 minutes', value: 120 },
         ]}
       />
       <Button title="Create squad" onPress={create} busy={busy} disabled={!valid} />
