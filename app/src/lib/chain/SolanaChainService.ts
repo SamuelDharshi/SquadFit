@@ -1,4 +1,4 @@
-import { linkWallet } from '../onchain';
+import { linkWallet, signAndSend, squadCall } from '../onchain';
 import { callFunction, supabase } from '../supabase';
 import type {
   ChainService,
@@ -10,10 +10,10 @@ import type {
 } from './ChainService';
 
 /**
- * Squad pledges and vouches are still off-chain: Supabase holds them and the
- * `settle-week` function settles them, with no money moving. The wallet is real.
+ * Money moves in the Solana programs; the member's wallet signs. Squads themselves
+ * (names, invites, activity) stay in Supabase.
  */
-export class DatabaseChainService implements ChainService {
+export class SolanaChainService implements ChainService {
   private async userId(): Promise<string> {
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw new Error('not_authenticated');
@@ -46,15 +46,13 @@ export class DatabaseChainService implements ChainService {
   }
 
   async pledge(squadId: string) {
-    await this.rpc('place_pledge', { p_squad_id: squadId });
+    const signature = await signAndSend('prepare_pledge', { squadId });
+    await squadCall('confirm_stake', { squadId, signature });
   }
 
   async vouch(squadId: string, memberId: string, amount: number) {
-    await this.rpc('place_vouch', {
-      p_squad_id: squadId,
-      p_member_id: memberId,
-      p_amount: amount,
-    });
+    const signature = await signAndSend('prepare_vouch', { squadId, memberId, amount });
+    await squadCall('confirm_stake', { squadId, signature });
   }
 
   async reportProgress(squadId: string) {
@@ -65,26 +63,14 @@ export class DatabaseChainService implements ChainService {
   }
 
   async settleWeek(squadId: string, week: number) {
-    const { result } = await callFunction<{ result: SettlementSummary }>('settle-week', {
-      squadId,
-      week,
-    });
+    const { result } = await squadCall<{ result: SettlementSummary }>('settle', { squadId, week });
     return result;
   }
 
   async claim(squadId: string, week: number) {
-    // Squad payouts are recorded at settlement, so claiming only reports the amount.
-    const userId = await this.userId();
-    const [pledges, vouches] = await Promise.all([
-      supabase.from('pledges').select('payout').match({ squad_id: squadId, week, user_id: userId }),
-      supabase
-        .from('vouches')
-        .select('payout')
-        .match({ squad_id: squadId, week, voucher_id: userId }),
-    ]);
-    const error = pledges.error ?? vouches.error;
-    if (error) throw new Error(error.message);
-    return [...pledges.data!, ...vouches.data!].reduce((sum, r) => sum + Number(r.payout ?? 0), 0);
+    const signature = await signAndSend('prepare_claim', { squadId, week });
+    await squadCall('confirm_claim', { squadId, week, signature });
+    return signature;
   }
 
   async getStreak(userId: string): Promise<Streak> {

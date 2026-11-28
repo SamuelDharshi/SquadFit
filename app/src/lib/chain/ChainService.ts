@@ -36,6 +36,7 @@ export interface MemberProgress {
 export interface SettlementSummary {
   pool: number;
   refundedAll: boolean;
+  claimable: { userId: string; amount: number }[];
   pledges: {
     userId: string;
     hit: boolean;
@@ -63,10 +64,10 @@ export interface ChainService {
   joinSquad(inviteCode: string): Promise<Squad>;
   pledge(squadId: string): Promise<void>;
   vouch(squadId: string, memberId: string, amount: number): Promise<void>;
-  /** Publishes this week's totals (the database copy needs no write) and returns them. */
+  /** This week's totals. They go on-chain when the week is settled. */
   reportProgress(squadId: string): Promise<MemberProgress[]>;
   settleWeek(squadId: string, week: number): Promise<SettlementSummary>;
-  /** The caller's total payout for a settled week. */
-  claim(squadId: string, week: number): Promise<number>;
+  /** The wallet signs to take what a settled week owes it. Returns the signature. */
+  claim(squadId: string, week: number): Promise<string>;
   getStreak(userId: string): Promise<Streak>;
 }

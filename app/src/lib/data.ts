@@ -36,8 +36,15 @@ export interface SquadDetail {
   squad: Squad;
   members: (MemberProgress & { streak: Streak })[];
   pledged: Set<string>;
-  vouches: { voucher_id: string; member_id: string; amount: number }[];
-  lastSettlement: { week: number; result: SettlementSummary } | null;
+  vouches: { voucher_id: string; member_id: string; amount: number; tx_signature: string | null }[];
+  pledgeTx: Map<string, string>;
+  lastSettlement: {
+    week: number;
+    result: SettlementSummary;
+    tx_signature: string | null;
+  } | null;
+  /** Signature per member who has claimed the last settled week. */
+  claims: Map<string, string>;
 }
 
 export async function squadDetail(squadId: string): Promise<SquadDetail> {
@@ -51,11 +58,11 @@ export async function squadDetail(squadId: string): Promise<SquadDetail> {
   const week = { squad_id: squadId, week: squad.current_week };
   const [progress, pledges, vouches, settlement] = await Promise.all([
     chain.reportProgress(squadId),
-    supabase.from('pledges').select('user_id').match(week),
-    supabase.from('vouches').select('voucher_id, member_id, amount').match(week),
+    supabase.from('pledges').select('user_id, tx_signature').match(week),
+    supabase.from('vouches').select('voucher_id, member_id, amount, tx_signature').match(week),
     supabase
       .from('settlements')
-      .select('week, result')
+      .select('week, result, tx_signature')
       .eq('squad_id', squadId)
       .order('week', { ascending: false })
       .limit(1)
@@ -63,6 +70,11 @@ export async function squadDetail(squadId: string): Promise<SquadDetail> {
   ]);
   const queryError = pledges.error ?? vouches.error ?? settlement.error;
   if (queryError) throw new Error(queryError.message);
+
+  const claimed = await supabase
+    .from('squad_claims')
+    .select('user_id, tx_signature')
+    .match({ squad_id: squadId, week: settlement.data?.week ?? 0 });
 
   const members = await Promise.all(
     progress.map(async (m) => ({ ...m, streak: await chain.getStreak(m.user_id) })),
@@ -72,7 +84,9 @@ export async function squadDetail(squadId: string): Promise<SquadDetail> {
     members,
     pledged: new Set(pledges.data!.map((p) => p.user_id)),
     vouches: vouches.data!.map((v) => ({ ...v, amount: Number(v.amount) })),
+    pledgeTx: new Map(pledges.data!.map((p) => [p.user_id, p.tx_signature])),
     lastSettlement: settlement.data,
+    claims: new Map((claimed.data ?? []).map((c) => [c.user_id, c.tx_signature])),
   };
 }
 

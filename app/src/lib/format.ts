@@ -18,6 +18,17 @@ export function timeLeft(ms: number): string {
 }
 
 const MESSAGES: Record<string, string> = {
+  no_usdc: 'Not enough test USDC. Tap Get test USDC.',
+  pledge_out_of_range: 'On-chain pledges are 1 to 10 USDC.',
+  AlreadyPledged: 'You have already pledged this week.',
+  AfterDeadline: 'This week is over. Settle it to start the next one.',
+  SelfVouch: 'You cannot vouch for yourself.',
+  Reciprocal: 'They already vouched for you this week.',
+  DuplicateVouch: 'You already vouched for them this week.',
+  MemberHasNotPledged: 'They need to pledge first.',
+  BadVouchAmount: 'A vouch is at most 5 USDC.',
+  SquadFull: 'This squad already has 8 members.',
+  NothingToClaim: 'There is nothing to claim.',
   wallet_required: 'Connect your Solana wallet first (Profile tab).',
   no_wallet_found: 'No wallet found. Install the Phantom extension and set it to devnet.',
   bad_signature: 'The wallet signature did not match.',
@@ -37,7 +48,6 @@ const MESSAGES: Record<string, string> = {
   week_settled: 'This week is already settled.',
   before_rest_day: 'The week can only be settled on the rest day.',
   nothing_to_claim: 'There is nothing to claim.',
-  demo_mode_off: 'Demo weeks are switched off on this server.',
   squad_full: 'This squad already has 8 members.',
   invalid_invite: 'That invite code does not match any squad.',
   already_pledged: 'You have already pledged this week.',

@@ -90,14 +90,12 @@ export interface Today {
   done: Set<number>;
   finishers: BoardRow[];
   mine: Completion | null;
-  demoAllowed: boolean;
 }
 
 export async function loadToday(userId: string): Promise<Today> {
   const week = await rpc<SeasonWeek>('current_season_week');
   const day = dayIndex(week);
-  const settings = await supabase.from('app_settings').select('demo_mode').maybeSingle();
-  const base = { week, day, demoAllowed: !!settings.data?.demo_mode };
+  const base = { week, day };
   if (day > 5) return { ...base, exercises: [], done: new Set(), finishers: [], mine: null };
 
   const key = { week_id: week.id, day_index: day };

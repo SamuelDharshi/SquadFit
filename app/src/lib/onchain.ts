@@ -25,15 +25,31 @@ export async function linkWallet(userId: string): Promise<string> {
 
 export const unlinkWallet = () => call('unlink_wallet');
 
-export const startDemoWeek = () => call('start_demo_week');
-
 export const settleWeek = (weekId: number) => call('settle', { weekId });
 
 /** The winner signs in their wallet; the prize moves from the vault to them. */
 export async function claimPrize(weekId: number): Promise<string> {
   const { transaction } = await call<{ transaction: string }>('claim_transaction', { weekId });
-  const signed = await signTransaction(Transaction.from(Buffer.from(transaction, 'base64')));
-  const signature = await connection.sendRawTransaction(signed.serialize());
+  const signature = await submit(transaction);
   await call('claim_confirm', { weekId, signature });
   return signature;
 }
+
+/** Signs a server-built transaction in the wallet and sends it. */
+async function submit(transaction: string): Promise<string> {
+  const signed = await signTransaction(Transaction.from(Buffer.from(transaction, 'base64')));
+  return connection.sendRawTransaction(signed.serialize());
+}
+
+export const squadCall = <T>(action: string, extra: Record<string, unknown> = {}) =>
+  callFunction<T>('squad', { action, ...extra });
+
+export async function signAndSend(action: string, extra: Record<string, unknown>): Promise<string> {
+  const { transaction } = await squadCall<{ transaction: string }>(action, extra);
+  return submit(transaction);
+}
+
+export const getTestUsdc = () => squadCall<{ balance: number }>('faucet');
+
+export const explorerTx = (signature: string) =>
+  `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
