@@ -23,6 +23,7 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.ttf': 'font/ttf',
   '.mp4': 'video/mp4',
+  '.woff2': 'font/woff2',
 };
 
 /** The file for `path` inside `base`, or null. Never leaves `base`. */
@@ -46,6 +47,8 @@ createServer((req, res) => {
 
   const isApp = path === '/app' || path.startsWith('/app/');
   let file = isApp ? fileIn(APP, path.slice(4) || '/') : fileIn(LANDING, path);
+  // Landing pages have clean addresses: /how serves how.html.
+  if (!file && !isApp && !extname(path)) file = fileIn(LANDING, `${path}.html`);
   // App screens are client-side routes: serve the shell for anything without a file.
   if (!file && isApp && !extname(path)) file = fileIn(APP, '/index.html');
   if (!file) {

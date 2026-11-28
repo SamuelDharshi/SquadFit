@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How SquadFit works</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .doc { max-width:760px; padding-top:130px; padding-bottom:90px; }
+  .doc h1 { font-size:clamp(40px,7vw,72px); margin-bottom:28px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:34px; }
+  .tabs button { font:600 15px var(--body); color:#fff; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 16px; cursor:pointer; }
+  .tabs button[aria-selected=true] { background:var(--red); border-color:var(--red); }
+  [role=tabpanel] > * + * { margin-top:16px; }
+  [role=tabpanel] h3 { margin-top:30px; }
+  ul,ol { padding-left:20px; }
+  li { margin:6px 0; }
+  table { width:100%; border-collapse:collapse; }
+  td,th { text-align:left; padding:10px 8px 10px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:14px; }
+  code { font:500 13px var(--mono); word-break:break-all; }
+  .doc a:not(.btn) { color:var(--red); text-decoration:underline; text-underline-offset:3px; }
+</style>
+</head>
+<body>
+
+<header data-after="20">
+  <nav>
+    <a class="brand" href="/"><img src="/logo-wordmark.svg" alt="SquadFit"></a>
+    <a class="link" href="/#race">The race</a>
+    <a class="link" href="/how">How it works</a>
+    <a class="btn" href="/app">Open app</a>
+  </nav>
+</header>
+
+<main class="wrap doc">
+  <h1>How it works</h1>
+  <div class="tabs" role="tablist" aria-label="Topics">
+    <button role="tab" data-tab="race" aria-selected="true">Daily race</button>
+    <button role="tab" data-tab="squads" aria-selected="false">Squads</button>
+    <button role="tab" data-tab="chain" aria-selected="false">On-chain</button>
+    <button role="tab" data-tab="proof" aria-selected="false">Checks</button>
+  </div>
+
+  <div role="tabpanel" id="race">
+    <p>Every day from Sunday to Friday, everyone gets the same five exercises. Days run on Indian time.</p>
+    <ol>
+      <li>Do all five in the app.</li>
+      <li>Finish before others. The first five score 5, 4, 3, 2 and 1 points.</li>
+      <li>On Saturday, anyone can settle the week.</li>
+      <li>The top score claims 20 test USDC. A tie splits it.</li>
+    </ol>
+    <table>
+      <tr><th>Day</th><th>Theme</th></tr>
+      <tr><td>Sunday, Wednesday</td><td>Cardio</td></tr>
+      <tr><td>Monday, Thursday</td><td>Calisthenics</td></tr>
+      <tr><td>Tuesday</td><td>Jump day</td></tr>
+      <tr><td>Friday</td><td>Mixed</td></tr>
+      <tr><td>Saturday</td><td>Rest and results</td></tr>
+    </table>
+  </div>
+
+  <div role="tabpanel" id="squads" hidden>
+    <p>A squad sets a weekly step or workout goal. Members pledge, and can vouch for each other.</p>
+    <ul>
+      <li>Hit the goal: your pledge comes back with a share of what others missed.</li>
+      <li>Miss it: your pledge goes to the pool, and each voucher loses half their stake.</li>
+      <li>80% of the pool goes to those who hit the goal, 20% to their vouchers.</li>
+      <li>You cannot vouch for yourself, or for someone who vouched for you that week.</li>
+    </ul>
+    <p class="muted">Squad pledges are recorded off-chain today. No money moves.</p>
+  </div>
+
+  <div role="tabpanel" id="chain" hidden>
+    <p>The daily race runs on Solana devnet. The program assigns finish order and points, holds the prize and pays the winner.</p>
+    <table>
+      <tr><th>Program</th><td><a href="https://explorer.solana.com/address/FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W?cluster=devnet" target="_blank" rel="noopener"><code>FZ4fQsh7SYSYcUaaE7U2saU3Ns4MXQ8kxvXMXveXVp6W</code></a></td></tr>
+      <tr><th>Test USDC mint</th><td><a href="https://explorer.solana.com/address/HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY?cluster=devnet" target="_blank" rel="noopener"><code>HKZXBLpX9w5HB2S1NZCeUjyUZNcboWygUq61WnZWaJAY</code></a></td></tr>
+    </table>
+    <h3>One real week</h3>
+    <table>
+      <tr><th>Step</th><th>Transaction</th></tr>
+      <tr><td>Prize locked</td><td><a href="https://explorer.solana.com/tx/3abJqMN9WtAknAahnZmTiuhfH4jkcpp3acnuBHXfYJH4BRtqif96uq8iby2ZfYkdEjRz8L22UnTzTLpXHa9hoq2d?cluster=devnet" target="_blank" rel="noopener"><code>3abJqMN9…a9hoq2d</code></a></td></tr>
+      <tr><td>First finisher</td><td><a href="https://explorer.solana.com/tx/31fpx1P5Cjrj4bfxWKrtYws2Bsy5iBFHM1ZgB2BBUPso5eNXSsYuUA62kK8oRCFKbB5vpPESGthhMVb8SjrXG3yt?cluster=devnet" target="_blank" rel="noopener"><code>31fpx1P5…jrXG3yt</code></a></td></tr>
+      <tr><td>Week settled</td><td><a href="https://explorer.solana.com/tx/5rVcEDVkFN1bMFvpswUFPzRVTaaryXg37DKNbv7f5V1S3wWvAXGYcvsHeW7PRugYG7VnqeLGZPNKCX5Kc2befZQK?cluster=devnet" target="_blank" rel="noopener"><code>5rVcEDVk…2befZQK</code></a></td></tr>
+      <tr><td>Prize claimed</td><td><a href="https://explorer.solana.com/tx/4Re7LkbqawpSS8jduGVgSbuRBuFSMsQ6bs1mvkosYrLBeZxhKur4VEYGKKEWCPjMeNHRtAatgJ41TmxF2fzr8mTm?cluster=devnet" target="_blank" rel="noopener"><code>4Re7Lkbq…2fzr8mTm</code></a></td></tr>
+    </table>
+  </div>
+
+  <div role="tabpanel" id="proof" hidden>
+    <table>
+      <tr><th>Exercise</th><th>How it is checked</th></tr>
+      <tr><td>Runs and jogs</td><td>Health Connect session on Android</td></tr>
+      <tr><td>Planks</td><td>In-app timer, app kept open</td></tr>
+      <tr><td>Reps</td><td>Self-counted, at least 2 seconds each</td></tr>
+    </table>
+    <p>A server key tells the program that a player finished. Finish order, points and payout are decided by the program.</p>
+    <p class="muted">This is not cheat-proof. Demo weeks shorten every target and time runs in the app.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <a href="/">Home</a>
+    <a href="/app">App</a>
+    <span>Devnet prototype.</span>
+  </div>
+  <div class="watermark" aria-hidden="true">SquadFit</div>
+</footer>
+
+<script src="/nav.js"></script>
+<script>
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const show = (id) => tabs.forEach((t) => {
+    const on = t.dataset.tab === id;
+    t.setAttribute('aria-selected', on);
+    document.getElementById(t.dataset.tab).hidden = !on;
+  });
+  tabs.forEach((t) => t.addEventListener('click', () => { show(t.dataset.tab); history.replaceState(null, '', '#' + t.dataset.tab); }));
+  if (tabs.some((t) => t.dataset.tab === location.hash.slice(1))) show(location.hash.slice(1));
+</script>
+</body>
+</html>
